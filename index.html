@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>瞬時判断！左右＆赤白トレーニング</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap');
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bounce-short {
+            animation: bounce 0.3s ease infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+        .pulse-btn {
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .pulse-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-slate-800 min-h-screen flex flex-col justify-between select-none overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="bg-amber-400 text-white py-3 px-4 shadow-md flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-brain text-2xl text-amber-900"></i>
+            <h1 class="font-black text-xl tracking-wide text-amber-950">みぎひだりマスター！</h1>
+        </div>
+        <button id="soundToggleBtn" class="bg-amber-100 text-amber-900 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1 shadow-sm">
+            <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+            <span id="soundText">音声 ON</span>
+        </button>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col items-center justify-center p-4 max-w-lg mx-auto w-full">
+
+        <!-- 1. START / MODE SELECT SCREEN -->
+        <div id="startScreen" class="w-full flex flex-col items-center gap-6 text-center">
+            <div class="bg-white p-6 rounded-3xl shadow-xl w-full border-4 border-amber-200">
+                <div class="text-5xl mb-3">👈 🧠 👉</div>
+                <h2 class="text-2xl font-black text-amber-900 mb-2">瞬時に判断しよう！</h2>
+                <p class="text-slate-600 text-sm font-bold mb-4">
+                    耳で指示を聞いて素早くボタンを押そう！
+                </p>
+
+                <!-- Voice Test Button -->
+                <button id="testVoiceBtn" onclick="testVoice()" class="mb-4 w-full bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 py-2 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-circle-play text-sm"></i>
+                    <span>声が聞こえるかテストする（ここをタップ）</span>
+                </button>
+
+                <!-- Mode Selection -->
+                <div class="space-y-3 mb-6">
+                    <label class="block text-left text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">ゲームモードを選択</label>
+                    
+                    <button onclick="selectMode('lr')" id="modeBtnLR" class="w-full p-4 rounded-2xl border-4 border-indigo-400 bg-indigo-50 text-indigo-900 font-black text-lg flex items-center justify-between shadow transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">👈👉</span>
+                            <div class="text-left">
+                                <div>基本：左右ジャッジ</div>
+                                <div class="text-xs font-normal text-indigo-600">「ひだり！」「みぎ！」を聞き分けて押す</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-circle-check text-indigo-500 text-xl mode-check"></i>
+                    </button>
+
+                    <button onclick="selectMode('flag')" id="modeBtnFlag" class="w-full p-4 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-lg flex items-center justify-between shadow hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">🚩🏳️</span>
+                            <div class="text-left">
+                                <div>応用：赤白旗揚げ</div>
+                                <div class="text-xs font-normal text-slate-500">「赤あげて！白さげないで！」の引っ掛け</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-circle-check text-slate-300 text-xl mode-check hidden"></i>
+                    </button>
+                </div>
+
+                <!-- Difficulty Options -->
+                <div class="mb-6">
+                    <label class="block text-left text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">テンポ（スピード）</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setSpeed('slow')" id="speedSlow" class="py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-slate-100 text-slate-700">ゆっくり</button>
+                        <button onclick="setSpeed('normal')" id="speedNormal" class="py-2 rounded-xl border-2 border-amber-500 font-bold text-sm bg-amber-400 text-amber-950">ふつう</button>
+                        <button onclick="setSpeed('fast')" id="speedFast" class="py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-slate-100 text-slate-700">はやい</button>
+                    </div>
+                </div>
+
+                <button id="startBtn" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1 transition pulse-btn">
+                    スタート！
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. GAME SCREEN -->
+        <div id="gameScreen" class="w-full flex flex-col items-center gap-4 hidden">
+            <!-- Header Stats -->
+            <div class="w-full bg-white p-3 rounded-2xl shadow-md border-2 border-amber-200 flex justify-between items-center text-sm font-bold">
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-400">のこり:</span>
+                    <span id="questionCount" class="text-amber-600 text-lg">10/10</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-400">スコア:</span>
+                    <span id="scoreDisplay" class="text-emerald-600 text-lg">0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-400">はんのう:</span>
+                    <span id="lastReactionDisplay" class="text-indigo-600 text-lg">0.00s</span>
+                </div>
+            </div>
+
+            <!-- Instruction Card (Audio + Visual Guide) -->
+            <div class="w-full bg-white p-8 rounded-3xl shadow-xl border-4 border-amber-300 flex flex-col items-center justify-center min-h-[200px] text-center relative overflow-hidden">
+                <div id="countdownOverlay" class="absolute inset-0 bg-amber-400 text-amber-950 font-black text-7xl flex items-center justify-center z-10 hidden">
+                    3
+                </div>
+
+                <!-- Speaker Wave Animation -->
+                <div id="speakerWave" class="text-amber-500 text-5xl mb-2 hidden bounce-short">
+                    <i class="fa-solid fa-volume-high"></i>
+                </div>
+
+                <div id="instructionText" class="text-3xl font-black text-slate-800 leading-relaxed">
+                    準備はいいかな？
+                </div>
+
+                <!-- Feedback Popup Overlay (Fixed pointer-events & opacity transition) -->
+                <div id="feedbackBadge" class="absolute inset-0 flex items-center justify-center bg-white/95 font-black text-7xl z-20 pointer-events-none transition-opacity duration-200 opacity-0">
+                    ⭕️
+                </div>
+            </div>
+
+            <!-- CONTROLS / BUTTONS AREA (Icons only, No Hiragana) -->
+            
+            <!-- A. Left / Right Buttons (Mode: LR) -->
+            <div id="lrButtons" class="w-full grid grid-cols-2 gap-4 mt-2">
+                <button onclick="handleAnswer('left')" class="pulse-btn h-44 bg-indigo-500 active:bg-indigo-600 text-white rounded-3xl shadow-lg border-b-8 border-indigo-700 active:border-b-0 active:translate-y-2 flex items-center justify-center">
+                    <i class="fa-solid fa-arrow-left text-7xl"></i>
+                </button>
+                <button onclick="handleAnswer('right')" class="pulse-btn h-44 bg-rose-500 active:bg-rose-600 text-white rounded-3xl shadow-lg border-b-8 border-rose-700 active:border-b-0 active:translate-y-2 flex items-center justify-center">
+                    <i class="fa-solid fa-arrow-right text-7xl"></i>
+                </button>
+            </div>
+
+            <!-- B. Red / White Flag Buttons (Mode: Flag - No Hiragana) -->
+            <div id="flagButtons" class="w-full grid grid-cols-2 gap-4 mt-2 hidden">
+                <!-- Red Flag Controls (Left Side) -->
+                <div class="flex flex-col gap-3">
+                    <button onclick="handleFlagAnswer('red_up')" class="pulse-btn h-20 bg-red-500 text-white rounded-2xl font-black text-2xl shadow-md border-b-4 border-red-700 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
+                        <span>🚩</span> <i class="fa-solid fa-arrow-up text-3xl"></i>
+                    </button>
+                    <button onclick="handleFlagAnswer('red_down')" class="pulse-btn h-20 bg-red-100 text-red-600 rounded-2xl font-black text-2xl shadow-md border-b-4 border-red-300 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
+                        <span>🚩</span> <i class="fa-solid fa-arrow-down text-3xl"></i>
+                    </button>
+                </div>
+                <!-- White Flag Controls (Right Side) -->
+                <div class="flex flex-col gap-3">
+                    <button onclick="handleFlagAnswer('white_up')" class="pulse-btn h-20 bg-slate-100 text-slate-800 rounded-2xl font-black text-2xl shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
+                        <span>🏳️</span> <i class="fa-solid fa-arrow-up text-3xl"></i>
+                    </button>
+                    <button onclick="handleFlagAnswer('white_down')" class="pulse-btn h-20 bg-slate-700 text-white rounded-2xl font-black text-2xl shadow-md border-b-4 border-slate-900 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
+                        <span>🏳️</span> <i class="fa-solid fa-arrow-down text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 3. RESULT SCREEN -->
+        <div id="resultScreen" class="w-full flex flex-col items-center gap-6 text-center hidden">
+            <div class="bg-white p-6 rounded-3xl shadow-xl w-full border-4 border-amber-300">
+                <div class="text-6xl mb-2" id="resultEmoji">🎉</div>
+                <h2 class="text-3xl font-black text-amber-900 mb-1" id="resultTitle">おつかれさま！</h2>
+                <p class="text-slate-500 font-bold text-sm mb-6" id="resultSubtitle">素晴らしい判断力でした！</p>
+
+                <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200 space-y-3 mb-6">
+                    <div class="flex justify-between items-center border-b border-amber-200 pb-2">
+                        <span class="text-slate-600 font-bold">正解数</span>
+                        <span id="finalScore" class="text-2xl font-black text-emerald-600">8 / 10</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-600 font-bold">平均反応時間</span>
+                        <span id="avgReaction" class="text-2xl font-black text-indigo-600">0.68秒</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="restartGame()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black text-xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-700 active:border-b-0 active:translate-y-1 transition pulse-btn">
+                        もういちど挑戦する！
+                    </button>
+                    <button onclick="showStartScreen()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base py-3 rounded-2xl transition">
+                        タイトルに戻る
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 text-xs text-amber-800/60 font-bold">
+        左右判断トレーニング &copy; 2026
+    </footer>
+
+    <!-- GAME LOGIC SCRIPT -->
+    <script>
+        // --- Game Settings & State ---
+        let soundEnabled = true;
+        let selectedMode = 'lr'; // 'lr' or 'flag'
+        let selectedSpeed = 'normal'; // 'slow', 'normal', 'fast'
+        
+        const TOTAL_QUESTIONS = 10;
+        let currentQuestion = 0;
+        let score = 0;
+        let isWaitingForInput = false;
+        let startTime = 0;
+        let reactionTimes = [];
+        let currentTargetAnswer = null;
+        let questionTimer = null;
+        let feedbackTimer = null;
+        
+        // Speed Delays (ms)
+        const speedSettings = {
+            slow: { countdown: 1000, voiceDelay: 1300 },
+            normal: { countdown: 700, voiceDelay: 1000 },
+            fast: { countdown: 500, voiceDelay: 700 }
+        };
+
+        // Web Audio API for sound effects
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // --- Web Speech API Controls ---
+        let voices = [];
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                voices = window.speechSynthesis.getVoices();
+            }
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function unlockSpeech() {
+            initAudio();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.resume();
+                const dummy = new SpeechSynthesisUtterance('');
+                dummy.volume = 0;
+                window.speechSynthesis.speak(dummy);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now); // A3
+                osc.frequency.setValueAtTime(180, now + 0.15);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'beep') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            }
+        }
+
+        function speakText(text) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+
+            try {
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.resume();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ja-JP';
+                utterance.rate = selectedSpeed === 'fast' ? 1.2 : (selectedSpeed === 'slow' ? 0.85 : 1.0);
+                utterance.pitch = 1.1;
+
+                if (voices.length === 0) loadVoices();
+                const jaVoice = voices.find(v => v.lang.includes('ja') || v.lang.includes('JP'));
+                if (jaVoice) {
+                    utterance.voice = jaVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.warn("Speech Synthesis error:", err);
+            }
+        }
+
+        function testVoice() {
+            unlockSpeech();
+            playSound('correct');
+            speakText('せーーーの、テストです！');
+        }
+
+        // --- DOM Elements ---
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundText = document.getElementById('soundText');
+
+        const modeBtnLR = document.getElementById('modeBtnLR');
+        const modeBtnFlag = document.getElementById('modeBtnFlag');
+
+        const instructionText = document.getElementById('instructionText');
+        const countdownOverlay = document.getElementById('countdownOverlay');
+        const speakerWave = document.getElementById('speakerWave');
+        const feedbackBadge = document.getElementById('feedbackBadge');
+
+        const questionCount = document.getElementById('questionCount');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const lastReactionDisplay = document.getElementById('lastReactionDisplay');
+
+        const lrButtons = document.getElementById('lrButtons');
+        const flagButtons = document.getElementById('flagButtons');
+
+        // --- Event Listeners ---
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                soundIcon.className = 'fa-solid fa-volume-high';
+                soundText.textContent = '音声 ON';
+            } else {
+                soundIcon.className = 'fa-solid fa-volume-xmark';
+                soundText.textContent = '音声 OFF';
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        });
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            unlockSpeech();
+            startGame();
+        });
+
+        // Mode Selector
+        function selectMode(mode) {
+            selectedMode = mode;
+            if (mode === 'lr') {
+                modeBtnLR.className = 'w-full p-4 rounded-2xl border-4 border-indigo-400 bg-indigo-50 text-indigo-900 font-black text-lg flex items-center justify-between shadow transition';
+                modeBtnLR.querySelector('.mode-check').classList.remove('hidden');
+                
+                modeBtnFlag.className = 'w-full p-4 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-lg flex items-center justify-between shadow hover:bg-slate-50 transition';
+                modeBtnFlag.querySelector('.mode-check').classList.add('hidden');
+            } else {
+                modeBtnFlag.className = 'w-full p-4 rounded-2xl border-4 border-red-400 bg-red-50 text-red-900 font-black text-lg flex items-center justify-between shadow transition';
+                modeBtnFlag.querySelector('.mode-check').classList.remove('hidden');
+                
+                modeBtnLR.className = 'w-full p-4 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-lg flex items-center justify-between shadow hover:bg-slate-50 transition';
+                modeBtnLR.querySelector('.mode-check').classList.add('hidden');
+            }
+        }
+
+        // Speed Selector
+        function setSpeed(speed) {
+            selectedSpeed = speed;
+            ['Slow', 'Normal', 'Fast'].forEach(s => {
+                const btn = document.getElementById(`speed${s}`);
+                if (s.toLowerCase() === speed) {
+                    btn.className = 'py-2 rounded-xl border-2 border-amber-500 font-bold text-sm bg-amber-400 text-amber-950';
+                } else {
+                    btn.className = 'py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-slate-100 text-slate-700';
+                }
+            });
+        }
+
+        // --- Game Flow Functions ---
+
+        function startGame() {
+            if (questionTimer) clearTimeout(questionTimer);
+            if (feedbackTimer) clearTimeout(feedbackTimer);
+            hideFeedback();
+
+            currentQuestion = 0;
+            score = 0;
+            reactionTimes = [];
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            if (selectedMode === 'lr') {
+                lrButtons.classList.remove('hidden');
+                flagButtons.classList.add('hidden');
+            } else {
+                lrButtons.classList.add('hidden');
+                flagButtons.classList.remove('hidden');
+            }
+
+            updateStats();
+            startCountdown(() => {
+                nextQuestion();
+            });
+        }
+
+        function startCountdown(onComplete) {
+            countdownOverlay.classList.remove('hidden');
+            let count = 3;
+            countdownOverlay.textContent = count;
+            playSound('beep');
+
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownOverlay.textContent = count;
+                    playSound('beep');
+                } else {
+                    clearInterval(timer);
+                    countdownOverlay.classList.add('hidden');
+                    onComplete();
+                }
+            }, speedSettings[selectedSpeed].countdown);
+        }
+
+        function updateStats() {
+            questionCount.textContent = `${currentQuestion}/${TOTAL_QUESTIONS}`;
+            scoreDisplay.textContent = score;
+            if (reactionTimes.length > 0) {
+                const last = reactionTimes[reactionTimes.length - 1];
+                lastReactionDisplay.textContent = `${(last / 1000).toFixed(2)}s`;
+            } else {
+                lastReactionDisplay.textContent = '0.00s';
+            }
+        }
+
+        // Next Question Loop
+        function nextQuestion() {
+            hideFeedback();
+
+            if (currentQuestion >= TOTAL_QUESTIONS) {
+                endGame();
+                return;
+            }
+
+            currentQuestion++;
+            updateStats();
+            isWaitingForInput = false;
+
+            instructionText.textContent = "せーーーの...";
+            speakerWave.classList.remove('hidden');
+
+            if (selectedMode === 'lr') {
+                prepareLRQuestion();
+            } else {
+                prepareFlagQuestion();
+            }
+        }
+
+        // Mode 1: Left / Right
+        function prepareLRQuestion() {
+            const isLeft = Math.random() < 0.5;
+            currentTargetAnswer = isLeft ? 'left' : 'right';
+            const callWord = isLeft ? 'ひだり！' : 'みぎ！';
+
+            speakText(`せーーーの、、、、${callWord}`);
+
+            const delay = speedSettings[selectedSpeed].voiceDelay;
+            questionTimer = setTimeout(() => {
+                instructionText.textContent = callWord;
+                speakerWave.classList.add('hidden');
+                
+                isWaitingForInput = true;
+                startTime = performance.now();
+            }, delay);
+        }
+
+        // Mode 2: Red / White Flag
+        const flagCommands = [
+            { text: 'あか あげて！', answer: 'red_up', voice: 'あか、あげて！' },
+            { text: 'しろ あげて！', answer: 'white_up', voice: 'しろ、あげて！' },
+            { text: 'あか さげて！', answer: 'red_down', voice: 'あか、さげて！' },
+            { text: 'しろ さげて！', answer: 'white_down', voice: 'しろ、さげて！' },
+            { text: 'あか あげないで！', answer: 'red_down', voice: 'あか、あげないで！' },
+            { text: 'しろ さげないで！', answer: 'white_up', voice: 'しろ、さげないで！' }
+        ];
+
+        function prepareFlagQuestion() {
+            const cmd = flagCommands[Math.floor(Math.random() * flagCommands.length)];
+            currentTargetAnswer = cmd.answer;
+
+            speakText(`せーーーの、、、、${cmd.voice}`);
+
+            const delay = speedSettings[selectedSpeed].voiceDelay;
+            questionTimer = setTimeout(() => {
+                instructionText.textContent = cmd.text;
+                speakerWave.classList.add('hidden');
+
+                isWaitingForInput = true;
+                startTime = performance.now();
+            }, delay);
+        }
+
+        // --- Handle User Inputs ---
+
+        function handleAnswer(userChoice) {
+            if (!isWaitingForInput) return;
+            isWaitingForInput = false;
+
+            const reactionTime = performance.now() - startTime;
+            reactionTimes.push(reactionTime);
+
+            const isCorrect = userChoice === currentTargetAnswer;
+            processResult(isCorrect);
+        }
+
+        function handleFlagAnswer(userChoice) {
+            if (!isWaitingForInput) return;
+            isWaitingForInput = false;
+
+            const reactionTime = performance.now() - startTime;
+            reactionTimes.push(reactionTime);
+
+            const isCorrect = userChoice === currentTargetAnswer;
+            processResult(isCorrect);
+        }
+
+        function processResult(isCorrect) {
+            if (isCorrect) {
+                score++;
+                playSound('correct');
+                showFeedback('⭕️', 'text-emerald-500');
+            } else {
+                playSound('wrong');
+                showFeedback('❌', 'text-rose-500');
+            }
+
+            updateStats();
+
+            // Transition to next question after short delay
+            setTimeout(() => {
+                nextQuestion();
+            }, 800);
+        }
+
+        function showFeedback(iconText, textColorClass) {
+            if (feedbackTimer) clearTimeout(feedbackTimer);
+            
+            feedbackBadge.textContent = iconText;
+            feedbackBadge.className = `absolute inset-0 flex items-center justify-center bg-white/95 font-black text-7xl z-20 pointer-events-none transition-opacity duration-200 opacity-100 ${textColorClass}`;
+            
+            feedbackTimer = setTimeout(() => {
+                hideFeedback();
+            }, 600);
+        }
+
+        function hideFeedback() {
+            feedbackBadge.classList.remove('opacity-100');
+            feedbackBadge.classList.add('opacity-0');
+        }
+
+        // --- Result & End Game ---
+
+        function endGame() {
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const avgTime = reactionTimes.length > 0 
+                ? (reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length / 1000).toFixed(2)
+                : 0;
+
+            document.getElementById('finalScore').textContent = `${score} / ${TOTAL_QUESTIONS}`;
+            document.getElementById('avgReaction').textContent = `${avgTime}秒`;
+
+            const emoji = document.getElementById('resultEmoji');
+            const title = document.getElementById('resultTitle');
+            const subtitle = document.getElementById('resultSubtitle');
+
+            if (score === TOTAL_QUESTIONS) {
+                emoji.textContent = '🏆';
+                title.textContent = 'パーフェクト！';
+                subtitle.textContent = '素晴らしい判断力とスピードです！';
+            } else if (score >= 7) {
+                emoji.textContent = '🌟';
+                title.textContent = 'すごい！';
+                subtitle.textContent = 'かなり素早く正確に判断できました！';
+            } else {
+                emoji.textContent = '👍';
+                title.textContent = 'ナイスチャレンジ！';
+                subtitle.textContent = '何度も練習して反射神経をきたえよう！';
+            }
+        }
+
+        function restartGame() {
+            unlockSpeech();
+            startGame();
+        }
+
+        function showStartScreen() {
+            if (questionTimer) clearTimeout(questionTimer);
+            if (feedbackTimer) clearTimeout(feedbackTimer);
+            hideFeedback();
+            
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
