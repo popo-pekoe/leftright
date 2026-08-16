@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>瞬時判断！左右＆赤白トレーニング</title>
+    <title>瞬時判断！左右＆赤白＆色トレーニング</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -34,70 +34,97 @@
     <header class="bg-amber-400 text-white py-3 px-4 shadow-md flex justify-between items-center">
         <div class="flex items-center space-x-2">
             <i class="fa-solid fa-brain text-2xl text-amber-900"></i>
-            <h1 class="font-black text-xl tracking-wide text-amber-950">みぎひだりマスター！</h1>
+            <div>
+                <h1 class="font-black text-lg sm:text-xl tracking-wide text-amber-950 leading-tight" id="appTitle">みぎひだりマスター！</h1>
+                <span class="text-[10px] font-bold bg-amber-900/20 text-amber-950 px-1.5 py-0.2 rounded">v0.01</span>
+            </div>
         </div>
-        <button id="soundToggleBtn" class="bg-amber-100 text-amber-900 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1 shadow-sm">
-            <i id="soundIcon" class="fa-solid fa-volume-high"></i>
-            <span id="soundText">音声 ON</span>
-        </button>
+
+        <div class="flex items-center gap-2">
+            <!-- Language Switcher -->
+            <button id="langToggleBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-950 px-2.5 py-1 rounded-full text-xs font-black shadow-sm flex items-center gap-1 transition">
+                <span id="langFlag">🇯🇵</span>
+                <span id="langLabel">JP</span>
+            </button>
+
+            <!-- Sound Switcher -->
+            <button id="soundToggleBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-950 px-2.5 py-1 rounded-full text-xs font-black shadow-sm flex items-center gap-1 transition">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                <span id="soundText">ON</span>
+            </button>
+        </div>
     </header>
 
     <!-- Main Content Container -->
     <main class="flex-1 flex flex-col items-center justify-center p-4 max-w-lg mx-auto w-full">
 
         <!-- 1. START / MODE SELECT SCREEN -->
-        <div id="startScreen" class="w-full flex flex-col items-center gap-6 text-center">
+        <div id="startScreen" class="w-full flex flex-col items-center gap-5 text-center">
             <div class="bg-white p-6 rounded-3xl shadow-xl w-full border-4 border-amber-200">
-                <div class="text-5xl mb-3">👈 🧠 👉</div>
-                <h2 class="text-2xl font-black text-amber-900 mb-2">瞬時に判断しよう！</h2>
-                <p class="text-slate-600 text-sm font-bold mb-4">
+                <div class="text-5xl mb-2">👈 🧠 👉</div>
+                <h2 class="text-2xl font-black text-amber-900 mb-1" id="uiStartTitle">瞬時に判断しよう！</h2>
+                <p class="text-slate-600 text-xs font-bold mb-4" id="uiStartSub">
                     耳で指示を聞いて素早くボタンを押そう！
                 </p>
 
                 <!-- Voice Test Button -->
-                <button id="testVoiceBtn" onclick="testVoice()" class="mb-4 w-full bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 py-2 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition">
+                <button id="testVoiceBtn" onclick="testVoice()" class="mb-4 w-full bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition">
                     <i class="fa-solid fa-circle-play text-sm"></i>
-                    <span>声が聞こえるかテストする（ここをタップ）</span>
+                    <span id="uiVoiceTest">声が聞こえるかテストする（ここをタップ）</span>
                 </button>
 
                 <!-- Mode Selection -->
-                <div class="space-y-3 mb-6">
-                    <label class="block text-left text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">ゲームモードを選択</label>
+                <div class="space-y-2.5 mb-5">
+                    <label class="block text-left text-xs font-bold text-slate-500 uppercase tracking-wider" id="uiLabelMode">ゲームモードを選択</label>
                     
-                    <button onclick="selectMode('lr')" id="modeBtnLR" class="w-full p-4 rounded-2xl border-4 border-indigo-400 bg-indigo-50 text-indigo-900 font-black text-lg flex items-center justify-between shadow transition">
+                    <!-- Mode 1: LR -->
+                    <button onclick="selectMode('lr')" id="modeBtnLR" class="w-full p-3.5 rounded-2xl border-4 border-indigo-400 bg-indigo-50 text-indigo-900 font-black text-base flex items-center justify-between shadow transition">
                         <div class="flex items-center gap-3">
-                            <span class="text-3xl">👈👉</span>
+                            <span class="text-2xl">👈👉</span>
                             <div class="text-left">
-                                <div>基本：左右ジャッジ</div>
-                                <div class="text-xs font-normal text-indigo-600">「ひだり！」「みぎ！」を聞き分けて押す</div>
+                                <div id="modeLRTitle">基本：左右ジャッジ</div>
+                                <div class="text-xs font-normal text-indigo-600" id="modeLRDesc">「ひだり！」「みぎ！」を聞き分けて押す</div>
                             </div>
                         </div>
-                        <i class="fa-solid fa-circle-check text-indigo-500 text-xl mode-check"></i>
+                        <i class="fa-solid fa-circle-check text-indigo-500 text-lg mode-check"></i>
                     </button>
 
-                    <button onclick="selectMode('flag')" id="modeBtnFlag" class="w-full p-4 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-lg flex items-center justify-between shadow hover:bg-slate-50 transition">
+                    <!-- Mode 2: Flag -->
+                    <button onclick="selectMode('flag')" id="modeBtnFlag" class="w-full p-3.5 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-base flex items-center justify-between shadow hover:bg-slate-50 transition">
                         <div class="flex items-center gap-3">
-                            <span class="text-3xl">🚩🏳️</span>
+                            <span class="text-2xl">🚩🏳️</span>
                             <div class="text-left">
-                                <div>応用：赤白旗揚げ</div>
-                                <div class="text-xs font-normal text-slate-500">「赤あげて！白さげないで！」の引っ掛け</div>
+                                <div id="modeFlagTitle">応用：赤白旗揚げ</div>
+                                <div class="text-xs font-normal text-slate-500" id="modeFlagDesc">「赤あげて！白さげないで！」の引っ掛け</div>
                             </div>
                         </div>
-                        <i class="fa-solid fa-circle-check text-slate-300 text-xl mode-check hidden"></i>
+                        <i class="fa-solid fa-circle-check text-slate-300 text-lg mode-check hidden"></i>
+                    </button>
+
+                    <!-- Mode 3: Color (NEW) -->
+                    <button onclick="selectMode('color')" id="modeBtnColor" class="w-full p-3.5 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-base flex items-center justify-between shadow hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🎨🔴</span>
+                            <div class="text-left">
+                                <div id="modeColorTitle">派生：色ジャッジ</div>
+                                <div class="text-xs font-normal text-slate-500" id="modeColorDesc">「あか！」「あお！」を瞬時に選ぶ</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-circle-check text-slate-300 text-lg mode-check hidden"></i>
                     </button>
                 </div>
 
                 <!-- Difficulty Options -->
-                <div class="mb-6">
-                    <label class="block text-left text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">テンポ（スピード）</label>
+                <div class="mb-5">
+                    <label class="block text-left text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5" id="uiLabelSpeed">テンポ（スピード）</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setSpeed('slow')" id="speedSlow" class="py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-slate-100 text-slate-700">ゆっくり</button>
-                        <button onclick="setSpeed('normal')" id="speedNormal" class="py-2 rounded-xl border-2 border-amber-500 font-bold text-sm bg-amber-400 text-amber-950">ふつう</button>
-                        <button onclick="setSpeed('fast')" id="speedFast" class="py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-slate-100 text-slate-700">はやい</button>
+                        <button onclick="setSpeed('slow')" id="speedSlow" class="py-2 rounded-xl border-2 border-slate-300 font-bold text-xs bg-slate-100 text-slate-700">ゆっくり</button>
+                        <button onclick="setSpeed('normal')" id="speedNormal" class="py-2 rounded-xl border-2 border-amber-500 font-bold text-xs bg-amber-400 text-amber-950">ふつう</button>
+                        <button onclick="setSpeed('fast')" id="speedFast" class="py-2 rounded-xl border-2 border-slate-300 font-bold text-xs bg-slate-100 text-slate-700">はやい</button>
                     </div>
                 </div>
 
-                <button id="startBtn" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1 transition pulse-btn">
+                <button id="startBtn" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-2xl py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1 transition pulse-btn">
                     スタート！
                 </button>
             </div>
@@ -109,27 +136,27 @@
             <div class="w-full flex justify-between items-center px-1">
                 <button onclick="showStartScreen()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95">
                     <i class="fa-solid fa-house"></i>
-                    <span>タイトルへ</span>
+                    <span id="uiBackTitle">タイトルへ</span>
                 </button>
             </div>
 
             <!-- Header Stats -->
-            <div class="w-full bg-white p-3 rounded-2xl shadow-md border-2 border-amber-200 flex justify-between items-center text-sm font-bold">
-                <div class="flex items-center gap-2">
-                    <span class="text-slate-400">のこり:</span>
-                    <span id="questionCount" class="text-amber-600 text-lg">10/10</span>
+            <div class="w-full bg-white p-3 rounded-2xl shadow-md border-2 border-amber-200 flex justify-between items-center text-xs font-bold">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-slate-400" id="uiStatRemain">のこり:</span>
+                    <span id="questionCount" class="text-amber-600 text-base">10/10</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-slate-400">スコア:</span>
-                    <span id="scoreDisplay" class="text-emerald-600 text-lg">0</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-slate-400" id="uiStatScore">スコア:</span>
+                    <span id="scoreDisplay" class="text-emerald-600 text-base">0</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-slate-400">はんのう:</span>
-                    <span id="lastReactionDisplay" class="text-indigo-600 text-lg">0.00s</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-slate-400" id="uiStatReaction">はんのう:</span>
+                    <span id="lastReactionDisplay" class="text-indigo-600 text-base">0.00s</span>
                 </div>
             </div>
 
-            <!-- Instruction Card (Audio + Visual Guide) -->
+            <!-- Instruction Card -->
             <div class="w-full bg-white p-8 rounded-3xl shadow-xl border-4 border-amber-300 flex flex-col items-center justify-center min-h-[200px] text-center relative overflow-hidden">
                 <div id="countdownOverlay" class="absolute inset-0 bg-amber-400 text-amber-950 font-black text-7xl flex items-center justify-center z-10 hidden">
                     3
@@ -150,7 +177,7 @@
                 </div>
             </div>
 
-            <!-- CONTROLS / BUTTONS AREA (Icons only) -->
+            <!-- CONTROLS / BUTTONS AREA (Icons/Colors only) -->
             
             <!-- A. Left / Right Buttons (Mode: LR) -->
             <div id="lrButtons" class="w-full grid grid-cols-2 gap-4 mt-2">
@@ -164,7 +191,6 @@
 
             <!-- B. Red / White Flag Buttons (Mode: Flag) -->
             <div id="flagButtons" class="w-full grid grid-cols-2 gap-4 mt-2 hidden">
-                <!-- Red Flag Controls (Left Side) -->
                 <div class="flex flex-col gap-3">
                     <button onclick="handleFlagAnswer('red_up')" class="pulse-btn h-20 bg-red-500 text-white rounded-2xl font-black text-2xl shadow-md border-b-4 border-red-700 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
                         <span>🚩</span> <i class="fa-solid fa-arrow-up text-3xl"></i>
@@ -173,7 +199,6 @@
                         <span>🚩</span> <i class="fa-solid fa-arrow-down text-3xl"></i>
                     </button>
                 </div>
-                <!-- White Flag Controls (Right Side) -->
                 <div class="flex flex-col gap-3">
                     <button onclick="handleFlagAnswer('white_up')" class="pulse-btn h-20 bg-slate-100 text-slate-800 rounded-2xl font-black text-2xl shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
                         <span>🏳️</span> <i class="fa-solid fa-arrow-up text-3xl"></i>
@@ -182,6 +207,16 @@
                         <span>🏳️</span> <i class="fa-solid fa-arrow-down text-3xl"></i>
                     </button>
                 </div>
+            </div>
+
+            <!-- C. Color Buttons (Mode: Color) - NEW -->
+            <div id="colorButtons" class="w-full grid grid-cols-2 gap-4 mt-2 hidden">
+                <button id="colorBtn0" onclick="handleColorAnswer(0)" class="pulse-btn h-44 rounded-3xl shadow-lg border-b-8 active:border-b-0 active:translate-y-2 flex items-center justify-center">
+                    <!-- Dynamic Background Color Block -->
+                </button>
+                <button id="colorBtn1" onclick="handleColorAnswer(1)" class="pulse-btn h-44 rounded-3xl shadow-lg border-b-8 active:border-b-0 active:translate-y-2 flex items-center justify-center">
+                    <!-- Dynamic Background Color Block -->
+                </button>
             </div>
 
         </div>
@@ -195,20 +230,20 @@
 
                 <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200 space-y-3 mb-6">
                     <div class="flex justify-between items-center border-b border-amber-200 pb-2">
-                        <span class="text-slate-600 font-bold">正解数</span>
+                        <span class="text-slate-600 font-bold" id="uiResultScore">正解数</span>
                         <span id="finalScore" class="text-2xl font-black text-emerald-600">8 / 10</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="text-slate-600 font-bold">平均反応時間</span>
+                        <span class="text-slate-600 font-bold" id="uiResultTime">平均反応時間</span>
                         <span id="avgReaction" class="text-2xl font-black text-indigo-600">0.68秒</span>
                     </div>
                 </div>
 
                 <div class="space-y-3">
-                    <button onclick="restartGame()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black text-xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-700 active:border-b-0 active:translate-y-1 transition pulse-btn">
+                    <button onclick="restartGame()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black text-xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-700 active:border-b-0 active:translate-y-1 transition pulse-btn" id="uiRetryBtn">
                         もういちど挑戦する！
                     </button>
-                    <button onclick="showStartScreen()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base py-3 rounded-2xl transition">
+                    <button onclick="showStartScreen()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base py-3 rounded-2xl transition" id="uiHomeBtn">
                         タイトルに戻る
                     </button>
                 </div>
@@ -218,15 +253,17 @@
     </main>
 
     <!-- Footer -->
-    <footer class="text-center py-3 text-xs text-amber-800/60 font-bold">
-        左右判断トレーニング &copy; 2026
+    <footer class="text-center py-3 text-xs text-amber-800/60 font-bold flex justify-between px-4 items-center">
+        <span>左右・赤白・色トレーニング</span>
+        <span class="font-mono text-[11px] bg-amber-200/50 px-2 py-0.5 rounded text-amber-900">v0.01</span>
     </footer>
 
     <!-- GAME LOGIC SCRIPT -->
     <script>
         // --- Game Settings & State ---
+        let currentLang = 'ja'; // 'ja' or 'en'
         let soundEnabled = true;
-        let selectedMode = 'lr'; // 'lr' or 'flag'
+        let selectedMode = 'lr'; // 'lr', 'flag', 'color'
         let selectedSpeed = 'normal'; // 'slow', 'normal', 'fast'
         
         const TOTAL_QUESTIONS = 10;
@@ -240,6 +277,18 @@
         let feedbackTimer = null;
         let countdownTimer = null;
         
+        // Color Options for Color Mode
+        const colorPalette = [
+            { id: 'red', jaText: 'あか！', enText: 'Red!', bgClass: 'bg-red-500 border-red-700' },
+            { id: 'blue', jaText: 'あお！', enText: 'Blue!', bgClass: 'bg-blue-500 border-blue-700' },
+            { id: 'yellow', jaText: 'きいろ！', enText: 'Yellow!', bgClass: 'bg-yellow-400 border-yellow-600' },
+            { id: 'green', jaText: 'みどり！', enText: 'Green!', bgClass: 'bg-emerald-500 border-emerald-700' },
+            { id: 'purple', jaText: 'むらさき！', enText: 'Purple!', bgClass: 'bg-purple-500 border-purple-700' },
+            { id: 'orange', jaText: 'オレンジ！', enText: 'Orange!', bgClass: 'bg-orange-500 border-orange-700' }
+        ];
+
+        let activeColorChoices = []; // holds the two colors shown in current round
+
         // Speed Delays (ms)
         const speedSettings = {
             slow: { countdown: 1000, voiceDelay: 1300 },
@@ -247,7 +296,73 @@
             fast: { countdown: 550, voiceDelay: 700 }
         };
 
-        // Web Audio API for sound effects
+        // --- Translations Dictionary ---
+        const i18n = {
+            ja: {
+                appTitle: 'みぎひだりマスター！',
+                startTitle: '瞬時に判断しよう！',
+                startSub: '耳で指示を聞いて素早くボタンを押そう！',
+                voiceTest: '声が聞こえるかテストする（ここをタップ）',
+                labelMode: 'ゲームモードを選択',
+                modeLRTitle: '基本：左右ジャッジ',
+                modeLRDesc: '「ひだり！」「みぎ！」を聞き分けて押す',
+                modeFlagTitle: '応用：赤白旗揚げ',
+                modeFlagDesc: '「赤あげて！白さげないで！」の引っ掛け',
+                modeColorTitle: '派生：色ジャッジ',
+                modeColorDesc: '「あか！」「あお！」を素早く選ぶ',
+                labelSpeed: 'テンポ（スピード）',
+                speedSlow: 'ゆっくり',
+                speedNormal: 'ふつう',
+                speedFast: 'はやい',
+                startBtn: 'スタート！',
+                backTitle: 'タイトルへ',
+                statRemain: 'のこり:',
+                statScore: 'スコア:',
+                statReaction: 'はんのう:',
+                readyText: '準備はいいかな？',
+                resultTitle: 'おつかれさま！',
+                resultSubtitle: '素晴らしい判断力でした！',
+                resultScore: '正解数',
+                resultTime: '平均反応時間',
+                retryBtn: 'もういちど挑戦する！',
+                homeBtn: 'タイトルに戻る',
+                count3: 'さん', count2: 'に', count1: 'いち', countGo: 'スタート！',
+                readyVoice: 'せーーーの、、、、'
+            },
+            en: {
+                appTitle: 'Quick Reaction Master!',
+                startTitle: 'Instant Reaction Game!',
+                startSub: 'Listen carefully and press the correct button!',
+                voiceTest: 'Test Voice Output (Tap Here)',
+                labelMode: 'Select Game Mode',
+                modeLRTitle: 'Basic: Left & Right',
+                modeLRDesc: 'Press "Left!" or "Right!" immediately',
+                modeFlagTitle: 'Flag Game: Red & White',
+                modeFlagDesc: 'Follow instructions like "Red UP!"',
+                modeColorTitle: 'Colors: Flash Color',
+                modeColorDesc: 'Tap "Red!", "Blue!" as spoken',
+                labelSpeed: 'Speed Tempo',
+                speedSlow: 'Slow',
+                speedNormal: 'Normal',
+                speedFast: 'Fast',
+                startBtn: 'START!',
+                backTitle: 'Home',
+                statRemain: 'Left:',
+                statScore: 'Score:',
+                statReaction: 'Reaction:',
+                readyText: 'Are you ready?',
+                resultTitle: 'Great Job!',
+                resultSubtitle: 'Amazing speed and accuracy!',
+                resultScore: 'Score',
+                resultTime: 'Avg Time',
+                retryBtn: 'Try Again',
+                homeBtn: 'Back to Title',
+                count3: 'Three', count2: 'Two', count1: 'One', countGo: 'Go!',
+                readyVoice: 'Ready,,,, '
+            }
+        };
+
+        // --- Web Audio API for sound effects ---
         let audioCtx = null;
 
         function initAudio() {
@@ -326,14 +441,14 @@
                 window.speechSynthesis.resume();
 
                 const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'ja-JP';
+                utterance.lang = currentLang === 'ja' ? 'ja-JP' : 'en-US';
                 utterance.rate = selectedSpeed === 'fast' ? 1.2 : (selectedSpeed === 'slow' ? 0.85 : 1.0);
                 utterance.pitch = 1.1;
 
                 if (voices.length === 0) loadVoices();
-                const jaVoice = voices.find(v => v.lang.includes('ja') || v.lang.includes('JP'));
-                if (jaVoice) {
-                    utterance.voice = jaVoice;
+                const matchedVoice = voices.find(v => v.lang.includes(currentLang === 'ja' ? 'ja' : 'en'));
+                if (matchedVoice) {
+                    utterance.voice = matchedVoice;
                 }
 
                 window.speechSynthesis.speak(utterance);
@@ -345,7 +460,8 @@
         function testVoice() {
             unlockSpeech();
             playSound('correct');
-            speakText('せーーーの、テストです！');
+            const msg = currentLang === 'ja' ? 'せーーーの、テストです！' : 'Ready,,,, Voice test!';
+            speakText(msg);
         }
 
         // --- DOM Elements ---
@@ -353,12 +469,14 @@
         const gameScreen = document.getElementById('gameScreen');
         const resultScreen = document.getElementById('resultScreen');
 
+        const langToggleBtn = document.getElementById('langToggleBtn');
         const soundToggleBtn = document.getElementById('soundToggleBtn');
         const soundIcon = document.getElementById('soundIcon');
         const soundText = document.getElementById('soundText');
 
         const modeBtnLR = document.getElementById('modeBtnLR');
         const modeBtnFlag = document.getElementById('modeBtnFlag');
+        const modeBtnColor = document.getElementById('modeBtnColor');
 
         const instructionText = document.getElementById('instructionText');
         const countdownOverlay = document.getElementById('countdownOverlay');
@@ -371,16 +489,57 @@
 
         const lrButtons = document.getElementById('lrButtons');
         const flagButtons = document.getElementById('flagButtons');
+        const colorButtons = document.getElementById('colorButtons');
 
-        // --- Event Listeners ---
+        // Update UI Text based on Language
+        function updateLanguageUI() {
+            const t = i18n[currentLang];
+            document.getElementById('appTitle').textContent = t.appTitle;
+            document.getElementById('uiStartTitle').textContent = t.startTitle;
+            document.getElementById('uiStartSub').textContent = t.startSub;
+            document.getElementById('uiVoiceTest').textContent = t.voiceTest;
+            document.getElementById('uiLabelMode').textContent = t.labelMode;
+            document.getElementById('modeLRTitle').textContent = t.modeLRTitle;
+            document.getElementById('modeLRDesc').textContent = t.modeLRDesc;
+            document.getElementById('modeFlagTitle').textContent = t.modeFlagTitle;
+            document.getElementById('modeFlagDesc').textContent = t.modeFlagDesc;
+            document.getElementById('modeColorTitle').textContent = t.modeColorTitle;
+            document.getElementById('modeColorDesc').textContent = t.modeColorDesc;
+            document.getElementById('uiLabelSpeed').textContent = t.labelSpeed;
+            document.getElementById('speedSlow').textContent = t.speedSlow;
+            document.getElementById('speedNormal').textContent = t.speedNormal;
+            document.getElementById('speedFast').textContent = t.speedFast;
+            document.getElementById('startBtn').textContent = t.startBtn;
+            document.getElementById('uiBackTitle').textContent = t.backTitle;
+            document.getElementById('uiStatRemain').textContent = t.statRemain;
+            document.getElementById('uiStatScore').textContent = t.statScore;
+            document.getElementById('uiStatReaction').textContent = t.statReaction;
+            document.getElementById('instructionText').textContent = t.readyText;
+            document.getElementById('resultTitle').textContent = t.resultTitle;
+            document.getElementById('resultSubtitle').textContent = t.resultSubtitle;
+            document.getElementById('uiResultScore').textContent = t.resultScore;
+            document.getElementById('uiResultTime').textContent = t.resultTime;
+            document.getElementById('uiRetryBtn').textContent = t.retryBtn;
+            document.getElementById('uiHomeBtn').textContent = t.homeBtn;
+
+            document.getElementById('langFlag').textContent = currentLang === 'ja' ? '🇯🇵' : '🇺🇸';
+            document.getElementById('langLabel').textContent = currentLang === 'ja' ? 'JP' : 'EN';
+        }
+
+        // Language Switch Event
+        langToggleBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'ja' ? 'en' : 'ja';
+            updateLanguageUI();
+        });
+
         soundToggleBtn.addEventListener('click', () => {
             soundEnabled = !soundEnabled;
             if (soundEnabled) {
                 soundIcon.className = 'fa-solid fa-volume-high';
-                soundText.textContent = '音声 ON';
+                soundText.textContent = 'ON';
             } else {
                 soundIcon.className = 'fa-solid fa-volume-xmark';
-                soundText.textContent = '音声 OFF';
+                soundText.textContent = 'OFF';
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             }
         });
@@ -393,19 +552,19 @@
         // Mode Selector
         function selectMode(mode) {
             selectedMode = mode;
-            if (mode === 'lr') {
-                modeBtnLR.className = 'w-full p-4 rounded-2xl border-4 border-indigo-400 bg-indigo-50 text-indigo-900 font-black text-lg flex items-center justify-between shadow transition';
-                modeBtnLR.querySelector('.mode-check').classList.remove('hidden');
-                
-                modeBtnFlag.className = 'w-full p-4 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-lg flex items-center justify-between shadow hover:bg-slate-50 transition';
-                modeBtnFlag.querySelector('.mode-check').classList.add('hidden');
-            } else {
-                modeBtnFlag.className = 'w-full p-4 rounded-2xl border-4 border-red-400 bg-red-50 text-red-900 font-black text-lg flex items-center justify-between shadow transition';
-                modeBtnFlag.querySelector('.mode-check').classList.remove('hidden');
-                
-                modeBtnLR.className = 'w-full p-4 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-lg flex items-center justify-between shadow hover:bg-slate-50 transition';
-                modeBtnLR.querySelector('.mode-check').classList.add('hidden');
-            }
+            [
+                { id: 'lr', btn: modeBtnLR, border: 'border-indigo-400', bg: 'bg-indigo-50', text: 'text-indigo-900', check: 'text-indigo-500' },
+                { id: 'flag', btn: modeBtnFlag, border: 'border-red-400', bg: 'bg-red-50', text: 'text-red-900', check: 'text-red-500' },
+                { id: 'color', btn: modeBtnColor, border: 'border-emerald-400', bg: 'bg-emerald-50', text: 'text-emerald-900', check: 'text-emerald-500' }
+            ].forEach(m => {
+                if (m.id === mode) {
+                    m.btn.className = `w-full p-3.5 rounded-2xl border-4 ${m.border} ${m.bg} ${m.text} font-black text-base flex items-center justify-between shadow transition`;
+                    m.btn.querySelector('.mode-check').className = `fa-solid fa-circle-check ${m.check} text-lg mode-check`;
+                } else {
+                    m.btn.className = 'w-full p-3.5 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-base flex items-center justify-between shadow hover:bg-slate-50 transition';
+                    m.btn.querySelector('.mode-check').className = 'fa-solid fa-circle-check text-slate-300 text-lg mode-check hidden';
+                }
+            });
         }
 
         // Speed Selector
@@ -414,9 +573,9 @@
             ['Slow', 'Normal', 'Fast'].forEach(s => {
                 const btn = document.getElementById(`speed${s}`);
                 if (s.toLowerCase() === speed) {
-                    btn.className = 'py-2 rounded-xl border-2 border-amber-500 font-bold text-sm bg-amber-400 text-amber-950';
+                    btn.className = 'py-2 rounded-xl border-2 border-amber-500 font-bold text-xs bg-amber-400 text-amber-950';
                 } else {
-                    btn.className = 'py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-slate-100 text-slate-700';
+                    btn.className = 'py-2 rounded-xl border-2 border-slate-300 font-bold text-xs bg-slate-100 text-slate-700';
                 }
             });
         }
@@ -435,12 +594,16 @@
             resultScreen.classList.add('hidden');
             gameScreen.classList.remove('hidden');
 
+            lrButtons.classList.add('hidden');
+            flagButtons.classList.add('hidden');
+            colorButtons.classList.add('hidden');
+
             if (selectedMode === 'lr') {
                 lrButtons.classList.remove('hidden');
-                flagButtons.classList.add('hidden');
-            } else {
-                lrButtons.classList.add('hidden');
+            } else if (selectedMode === 'flag') {
                 flagButtons.classList.remove('hidden');
+            } else if (selectedMode === 'color') {
+                colorButtons.classList.remove('hidden');
             }
 
             updateStats();
@@ -453,7 +616,8 @@
         function startCountdown(onComplete) {
             countdownOverlay.classList.remove('hidden');
             let count = 3;
-            const countWords = { 3: 'さん', 2: 'に', 1: 'いち' };
+            const t = i18n[currentLang];
+            const countWords = { 3: t.count3, 2: t.count2, 1: t.count1 };
 
             const stepCountdown = () => {
                 if (count > 0) {
@@ -464,7 +628,7 @@
                     countdownTimer = setTimeout(stepCountdown, speedSettings[selectedSpeed].countdown);
                 } else {
                     countdownOverlay.textContent = 'GO!';
-                    speakText('スタート！');
+                    speakText(t.countGo);
                     countdownTimer = setTimeout(() => {
                         countdownOverlay.classList.add('hidden');
                         onComplete();
@@ -499,13 +663,16 @@
             updateStats();
             isWaitingForInput = false;
 
-            instructionText.textContent = "せーーーの...";
+            const readyText = i18n[currentLang].readyVoice.trim();
+            instructionText.textContent = readyText;
             speakerWave.classList.remove('hidden');
 
             if (selectedMode === 'lr') {
                 prepareLRQuestion();
-            } else {
+            } else if (selectedMode === 'flag') {
                 prepareFlagQuestion();
+            } else if (selectedMode === 'color') {
+                prepareColorQuestion();
             }
         }
 
@@ -513,9 +680,13 @@
         function prepareLRQuestion() {
             const isLeft = Math.random() < 0.5;
             currentTargetAnswer = isLeft ? 'left' : 'right';
-            const callWord = isLeft ? 'ひだり！' : 'みぎ！';
+            
+            const callWord = currentLang === 'ja' 
+                ? (isLeft ? 'ひだり！' : 'みぎ！')
+                : (isLeft ? 'Left!' : 'Right!');
 
-            speakText(`せーーーの、、、、${callWord}`);
+            const prefix = i18n[currentLang].readyVoice;
+            speakText(`${prefix}${callWord}`);
 
             const delay = speedSettings[selectedSpeed].voiceDelay;
             questionTimer = setTimeout(() => {
@@ -528,7 +699,7 @@
         }
 
         // Mode 2: Red / White Flag
-        const flagCommands = [
+        const flagCommandsJa = [
             { text: 'あか あげて！', answer: 'red_up', voice: 'あか、あげて！' },
             { text: 'しろ あげて！', answer: 'white_up', voice: 'しろ、あげて！' },
             { text: 'あか さげて！', answer: 'red_down', voice: 'あか、さげて！' },
@@ -537,15 +708,59 @@
             { text: 'しろ さげないで！', answer: 'white_up', voice: 'しろ、さげないで！' }
         ];
 
+        const flagCommandsEn = [
+            { text: 'Red UP!', answer: 'red_up', voice: 'Red, Up!' },
+            { text: 'White UP!', answer: 'white_up', voice: 'White, Up!' },
+            { text: 'Red DOWN!', answer: 'red_down', voice: 'Red, Down!' },
+            { text: 'White DOWN!', answer: 'white_down', voice: 'White, Down!' },
+            { text: 'Don\'t raise Red!', answer: 'red_down', voice: 'Don\'t raise Red!' },
+            { text: 'Don\'t lower White!', answer: 'white_up', voice: 'Don\'t lower White!' }
+        ];
+
         function prepareFlagQuestion() {
-            const cmd = flagCommands[Math.floor(Math.random() * flagCommands.length)];
+            const cmdList = currentLang === 'ja' ? flagCommandsJa : flagCommandsEn;
+            const cmd = cmdList[Math.floor(Math.random() * cmdList.length)];
             currentTargetAnswer = cmd.answer;
 
-            speakText(`せーーーの、、、、${cmd.voice}`);
+            const prefix = i18n[currentLang].readyVoice;
+            speakText(`${prefix}${cmd.voice}`);
 
             const delay = speedSettings[selectedSpeed].voiceDelay;
             questionTimer = setTimeout(() => {
                 instructionText.textContent = cmd.text;
+                speakerWave.classList.add('hidden');
+
+                isWaitingForInput = true;
+                startTime = performance.now();
+            }, delay);
+        }
+
+        // Mode 3: Color Mode (NEW)
+        function prepareColorQuestion() {
+            // Pick 2 distinct colors
+            const shuffled = [...colorPalette].sort(() => 0.5 - Math.random());
+            activeColorChoices = [shuffled[0], shuffled[1]]; // [Color A, Color B]
+
+            // Randomly choose target color
+            const targetIndex = Math.random() < 0.5 ? 0 : 1;
+            const targetColor = activeColorChoices[targetIndex];
+            currentTargetAnswer = targetIndex; // 0 or 1
+
+            // Update UI Color Buttons (No text, pure color blocks)
+            const btn0 = document.getElementById('colorBtn0');
+            const btn1 = document.getElementById('colorBtn1');
+
+            btn0.className = `pulse-btn h-44 rounded-3xl shadow-lg border-b-8 active:border-b-0 active:translate-y-2 flex items-center justify-center ${activeColorChoices[0].bgClass}`;
+            btn1.className = `pulse-btn h-44 rounded-3xl shadow-lg border-b-8 active:border-b-0 active:translate-y-2 flex items-center justify-center ${activeColorChoices[1].bgClass}`;
+
+            const callWord = currentLang === 'ja' ? targetColor.jaText : targetColor.enText;
+            const prefix = i18n[currentLang].readyVoice;
+
+            speakText(`${prefix}${callWord}`);
+
+            const delay = speedSettings[selectedSpeed].voiceDelay;
+            questionTimer = setTimeout(() => {
+                instructionText.textContent = callWord;
                 speakerWave.classList.add('hidden');
 
                 isWaitingForInput = true;
@@ -577,6 +792,17 @@
             processResult(isCorrect);
         }
 
+        function handleColorAnswer(selectedIndex) {
+            if (!isWaitingForInput) return;
+            isWaitingForInput = false;
+
+            const reactionTime = performance.now() - startTime;
+            reactionTimes.push(reactionTime);
+
+            const isCorrect = selectedIndex === currentTargetAnswer;
+            processResult(isCorrect);
+        }
+
         function processResult(isCorrect) {
             if (isCorrect) {
                 score++;
@@ -589,7 +815,6 @@
 
             updateStats();
 
-            // Transition to next question after short delay
             setTimeout(() => {
                 nextQuestion();
             }, 800);
@@ -628,7 +853,7 @@
                 : 0;
 
             document.getElementById('finalScore').textContent = `${score} / ${TOTAL_QUESTIONS}`;
-            document.getElementById('avgReaction').textContent = `${avgTime}秒`;
+            document.getElementById('avgReaction').textContent = `${avgTime}s`;
 
             const emoji = document.getElementById('resultEmoji');
             const title = document.getElementById('resultTitle');
@@ -636,16 +861,16 @@
 
             if (score === TOTAL_QUESTIONS) {
                 emoji.textContent = '🏆';
-                title.textContent = 'パーフェクト！';
-                subtitle.textContent = '素晴らしい判断力とスピードです！';
+                title.textContent = currentLang === 'ja' ? 'パーフェクト！' : 'PERFECT!';
+                subtitle.textContent = currentLang === 'ja' ? '素晴らしい判断力とスピードです！' : 'Flawless performance!';
             } else if (score >= 7) {
                 emoji.textContent = '🌟';
-                title.textContent = 'すごい！';
-                subtitle.textContent = 'かなり素早く正確に判断できました！';
+                title.textContent = currentLang === 'ja' ? 'すごい！' : 'GREAT!';
+                subtitle.textContent = currentLang === 'ja' ? 'かなり素早く正確に判断できました！' : 'Very fast and accurate!';
             } else {
                 emoji.textContent = '👍';
-                title.textContent = 'ナイスチャレンジ！';
-                subtitle.textContent = '何度も練習して反射神経をきたえよう！';
+                title.textContent = currentLang === 'ja' ? 'ナイスチャレンジ！' : 'GOOD TRY!';
+                subtitle.textContent = currentLang === 'ja' ? '何度も練習して反射神経をきたえよう！' : 'Keep practicing for higher speed!';
             }
         }
 
@@ -663,6 +888,9 @@
             gameScreen.classList.add('hidden');
             startScreen.classList.remove('hidden');
         }
+
+        // Initialize Default Language
+        updateLanguageUI();
     </script>
 </body>
 </html>
