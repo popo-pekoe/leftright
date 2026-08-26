@@ -26,6 +26,19 @@
         .pulse-btn:active {
             transform: scale(0.95);
         }
+        
+        /* Smooth Arm Transitions */
+        .stick-arm {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        /* Red Arm (Left Side) - Origin at Shoulder Joint [70, 75] */
+        .arm-red-origin {
+            transform-origin: 70px 75px;
+        }
+        /* White Arm (Right Side) - Origin at Shoulder Joint [130, 75] */
+        .arm-white-origin {
+            transform-origin: 130px 75px;
+        }
     </style>
 </head>
 <body class="bg-amber-50 text-slate-800 min-h-screen flex flex-col justify-between select-none overflow-x-hidden">
@@ -36,7 +49,7 @@
             <i class="fa-solid fa-brain text-2xl text-amber-900"></i>
             <div>
                 <h1 class="font-black text-lg sm:text-xl tracking-wide text-amber-950 leading-tight" id="appTitle">みぎひだりマスター！</h1>
-                <span class="text-[10px] font-bold bg-amber-900/20 text-amber-950 px-1.5 py-0.2 rounded">v0.01</span>
+                <span class="text-[10px] font-bold bg-amber-900/20 text-amber-950 px-1.5 py-0.2 rounded">v0.05</span>
             </div>
         </div>
 
@@ -64,7 +77,7 @@
                 <div class="text-5xl mb-2">👈 🧠 👉</div>
                 <h2 class="text-2xl font-black text-amber-900 mb-1" id="uiStartTitle">瞬時に判断しよう！</h2>
                 <p class="text-slate-600 text-xs font-bold mb-4" id="uiStartSub">
-                    耳で指示を聞いて素早くボタンを押そう！
+                    耳で指示を聞いて素早く反応しよう！
                 </p>
 
                 <!-- Voice Test Button -->
@@ -89,25 +102,25 @@
                         <i class="fa-solid fa-circle-check text-indigo-500 text-lg mode-check"></i>
                     </button>
 
-                    <!-- Mode 2: Flag -->
+                    <!-- Mode 2: Flag (Swipe Model) -->
                     <button onclick="selectMode('flag')" id="modeBtnFlag" class="w-full p-3.5 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-base flex items-center justify-between shadow hover:bg-slate-50 transition">
                         <div class="flex items-center gap-3">
                             <span class="text-2xl">🚩🏳️</span>
                             <div class="text-left">
-                                <div id="modeFlagTitle">応用：赤白旗揚げ</div>
-                                <div class="text-xs font-normal text-slate-500" id="modeFlagDesc">「赤あげて！白さげないで！」の引っ掛け</div>
+                                <div id="modeFlagTitle">応用：赤白旗揚げ（スワイプ）</div>
+                                <div class="text-xs font-normal text-slate-500" id="modeFlagDesc">モデル人形の旗をスワイプ操作！</div>
                             </div>
                         </div>
                         <i class="fa-solid fa-circle-check text-slate-300 text-lg mode-check hidden"></i>
                     </button>
 
-                    <!-- Mode 3: Color (NEW) -->
+                    <!-- Mode 3: Color -->
                     <button onclick="selectMode('color')" id="modeBtnColor" class="w-full p-3.5 rounded-2xl border-4 border-slate-200 bg-white text-slate-700 font-black text-base flex items-center justify-between shadow hover:bg-slate-50 transition">
                         <div class="flex items-center gap-3">
                             <span class="text-2xl">🎨🔴</span>
                             <div class="text-left">
                                 <div id="modeColorTitle">派生：色ジャッジ</div>
-                                <div class="text-xs font-normal text-slate-500" id="modeColorDesc">「あか！」「あお！」を瞬時に選ぶ</div>
+                                <div class="text-xs font-normal text-slate-500" id="modeColorDesc">「あか！」「あお！」を素早く選ぶ</div>
                             </div>
                         </div>
                         <i class="fa-solid fa-circle-check text-slate-300 text-lg mode-check hidden"></i>
@@ -132,7 +145,7 @@
 
         <!-- 2. GAME SCREEN -->
         <div id="gameScreen" class="w-full flex flex-col items-center gap-3 hidden">
-            <!-- Navigation Bar (Return to Start Button) -->
+            <!-- Navigation Bar -->
             <div class="w-full flex justify-between items-center px-1">
                 <button onclick="showStartScreen()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95">
                     <i class="fa-solid fa-house"></i>
@@ -157,18 +170,23 @@
             </div>
 
             <!-- Instruction Card -->
-            <div class="w-full bg-white p-8 rounded-3xl shadow-xl border-4 border-amber-300 flex flex-col items-center justify-center min-h-[200px] text-center relative overflow-hidden">
+            <div class="w-full bg-white p-6 rounded-3xl shadow-xl border-4 border-amber-300 flex flex-col items-center justify-center min-h-[160px] text-center relative overflow-hidden">
                 <div id="countdownOverlay" class="absolute inset-0 bg-amber-400 text-amber-950 font-black text-7xl flex items-center justify-center z-10 hidden">
                     3
                 </div>
 
                 <!-- Speaker Wave Animation -->
-                <div id="speakerWave" class="text-amber-500 text-5xl mb-2 hidden bounce-short">
+                <div id="speakerWave" class="text-amber-500 text-4xl mb-2 hidden bounce-short">
                     <i class="fa-solid fa-volume-high"></i>
                 </div>
 
                 <div id="instructionText" class="text-3xl font-black text-slate-800 leading-relaxed">
                     準備はいいかな？
+                </div>
+
+                <!-- Progress Bar for "Stay/Hold" Commands -->
+                <div id="holdProgressBarBg" class="w-48 bg-slate-200 h-2 rounded-full mt-3 overflow-hidden hidden">
+                    <div id="holdProgressBar" class="bg-amber-500 h-full w-0 transition-all duration-75"></div>
                 </div>
 
                 <!-- Feedback Popup Overlay -->
@@ -177,10 +195,10 @@
                 </div>
             </div>
 
-            <!-- CONTROLS / BUTTONS AREA (Icons/Colors only) -->
+            <!-- CONTROLS AREA -->
             
             <!-- A. Left / Right Buttons (Mode: LR) -->
-            <div id="lrButtons" class="w-full grid grid-cols-2 gap-4 mt-2">
+            <div id="lrButtons" class="w-full grid grid-cols-2 gap-4 mt-1">
                 <button onclick="handleAnswer('left')" class="pulse-btn h-44 bg-indigo-500 active:bg-indigo-600 text-white rounded-3xl shadow-lg border-b-8 border-indigo-700 active:border-b-0 active:translate-y-2 flex items-center justify-center">
                     <i class="fa-solid fa-arrow-left text-7xl"></i>
                 </button>
@@ -189,33 +207,75 @@
                 </button>
             </div>
 
-            <!-- B. Red / White Flag Buttons (Mode: Flag) -->
-            <div id="flagButtons" class="w-full grid grid-cols-2 gap-4 mt-2 hidden">
-                <div class="flex flex-col gap-3">
-                    <button onclick="handleFlagAnswer('red_up')" class="pulse-btn h-20 bg-red-500 text-white rounded-2xl font-black text-2xl shadow-md border-b-4 border-red-700 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
-                        <span>🚩</span> <i class="fa-solid fa-arrow-up text-3xl"></i>
-                    </button>
-                    <button onclick="handleFlagAnswer('red_down')" class="pulse-btn h-20 bg-red-100 text-red-600 rounded-2xl font-black text-2xl shadow-md border-b-4 border-red-300 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
-                        <span>🚩</span> <i class="fa-solid fa-arrow-down text-3xl"></i>
-                    </button>
+            <!-- B. Interactive Model Person (Mode: Flag - Refined 2D Stick Figure) -->
+            <div id="flagSwipeArea" class="w-full bg-white rounded-3xl p-4 shadow-lg border-4 border-slate-200 flex flex-col items-center relative hidden touch-none select-none">
+                
+                <!-- Swipe Hint Header -->
+                <div class="w-full flex justify-between text-[11px] font-black text-slate-400 px-2 mb-1">
+                    <div class="flex items-center gap-1 text-red-500"><i class="fa-solid fa-arrows-up-down"></i> <span>スワイプ (赤)</span></div>
+                    <div class="flex items-center gap-1 text-slate-600"><span>スワイプ (白)</span> <i class="fa-solid fa-arrows-up-down"></i></div>
                 </div>
-                <div class="flex flex-col gap-3">
-                    <button onclick="handleFlagAnswer('white_up')" class="pulse-btn h-20 bg-slate-100 text-slate-800 rounded-2xl font-black text-2xl shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
-                        <span>🏳️</span> <i class="fa-solid fa-arrow-up text-3xl"></i>
-                    </button>
-                    <button onclick="handleFlagAnswer('white_down')" class="pulse-btn h-20 bg-slate-700 text-white rounded-2xl font-black text-2xl shadow-md border-b-4 border-slate-900 active:border-b-0 active:translate-y-1 flex items-center justify-center gap-2">
-                        <span>🏳️</span> <i class="fa-solid fa-arrow-down text-3xl"></i>
-                    </button>
+
+                <!-- Model Person Canvas / SVG Container -->
+                <div id="modelContainer" class="relative w-full h-60 flex justify-center items-center">
+                    
+                    <!-- Touch Interactive Zones -->
+                    <div id="touchZoneRed" class="absolute left-0 top-0 w-1/2 h-full z-30 cursor-pointer flex items-center justify-start pl-4 opacity-30 hover:opacity-60 transition">
+                        <div class="text-red-400 text-2xl flex flex-col items-center"><i class="fa-solid fa-chevron-up"></i><i class="fa-solid fa-flag text-red-500 my-1"></i><i class="fa-solid fa-chevron-down"></i></div>
+                    </div>
+                    <div id="touchZoneWhite" class="absolute right-0 top-0 w-1/2 h-full z-30 cursor-pointer flex items-center justify-end pr-4 opacity-30 hover:opacity-60 transition">
+                        <div class="text-slate-400 text-2xl flex flex-col items-center"><i class="fa-solid fa-chevron-up"></i><i class="fa-solid fa-flag text-slate-700 my-1"></i><i class="fa-solid fa-chevron-down"></i></div>
+                    </div>
+
+                    <!-- Clean 2D Stick Figure with Joint Dots -->
+                    <svg viewBox="0 0 200 200" class="w-56 h-56 drop-shadow-sm">
+                        <!-- Head -->
+                        <circle cx="100" cy="38" r="18" fill="none" stroke="#334155" stroke-width="4.5" />
+                        
+                        <!-- Torso Line -->
+                        <line x1="100" y1="56" x2="100" y2="125" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                        
+                        <!-- Legs -->
+                        <line x1="100" y1="125" x2="78" y2="180" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                        <line x1="100" y1="125" x2="122" y2="180" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+
+                        <!-- Shoulder Joint Dots -->
+                        <circle cx="70" cy="75" r="4" fill="#334155" />
+                        <circle cx="130" cy="75" r="4" fill="#334155" />
+
+                        <!-- RED ARM GROUP (Left Arm - Shoulder at [70, 75]) -->
+                        <g id="redArmGroup" class="stick-arm arm-red-origin">
+                            <!-- Upper Arm & Forearm Line -->
+                            <polyline points="70,75 52,110 38,140" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Elbow Joint Dot -->
+                            <circle cx="52" cy="110" r="3.5" fill="#334155" />
+                            <!-- Flag Pole -->
+                            <line x1="15" y1="135" x2="60" y2="145" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round" />
+                            <!-- Red Flag Banner -->
+                            <path d="M 15 135 L -10 148 L 15 160 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5" />
+                        </g>
+
+                        <!-- WHITE ARM GROUP (Right Arm - Shoulder at [130, 75]) -->
+                        <g id="whiteArmGroup" class="stick-arm arm-white-origin">
+                            <!-- Upper Arm & Forearm Line -->
+                            <polyline points="130,75 148,110 162,140" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Elbow Joint Dot -->
+                            <circle cx="148" cy="110" r="3.5" fill="#334155" />
+                            <!-- Flag Pole -->
+                            <line x1="140" y1="145" x2="185" y2="135" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+                            <!-- White Flag Banner -->
+                            <path d="M 185 135 L 210 148 L 185 160 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+                        </g>
+                    </svg>
+
                 </div>
             </div>
 
-            <!-- C. Color Buttons (Mode: Color) - NEW -->
-            <div id="colorButtons" class="w-full grid grid-cols-2 gap-4 mt-2 hidden">
+            <!-- C. Color Buttons (Mode: Color) -->
+            <div id="colorButtons" class="w-full grid grid-cols-2 gap-4 mt-1 hidden">
                 <button id="colorBtn0" onclick="handleColorAnswer(0)" class="pulse-btn h-44 rounded-3xl shadow-lg border-b-8 active:border-b-0 active:translate-y-2 flex items-center justify-center">
-                    <!-- Dynamic Background Color Block -->
                 </button>
                 <button id="colorBtn1" onclick="handleColorAnswer(1)" class="pulse-btn h-44 rounded-3xl shadow-lg border-b-8 active:border-b-0 active:translate-y-2 flex items-center justify-center">
-                    <!-- Dynamic Background Color Block -->
                 </button>
             </div>
 
@@ -255,16 +315,16 @@
     <!-- Footer -->
     <footer class="text-center py-3 text-xs text-amber-800/60 font-bold flex justify-between px-4 items-center">
         <span>左右・赤白・色トレーニング</span>
-        <span class="font-mono text-[11px] bg-amber-200/50 px-2 py-0.5 rounded text-amber-900">v0.01</span>
+        <span class="font-mono text-[11px] bg-amber-200/50 px-2 py-0.5 rounded text-amber-900">v0.05</span>
     </footer>
 
     <!-- GAME LOGIC SCRIPT -->
     <script>
         // --- Game Settings & State ---
-        let currentLang = 'ja'; // 'ja' or 'en'
+        let currentLang = 'ja'; 
         let soundEnabled = true;
-        let selectedMode = 'lr'; // 'lr', 'flag', 'color'
-        let selectedSpeed = 'normal'; // 'slow', 'normal', 'fast'
+        let selectedMode = 'lr'; 
+        let selectedSpeed = 'normal'; 
         
         const TOTAL_QUESTIONS = 10;
         let currentQuestion = 0;
@@ -272,11 +332,17 @@
         let isWaitingForInput = false;
         let startTime = 0;
         let reactionTimes = [];
-        let currentTargetAnswer = null;
+        let currentTargetAnswer = null; 
         let questionTimer = null;
         let feedbackTimer = null;
         let countdownTimer = null;
-        
+        let holdTimer = null;
+        let holdProgressInterval = null;
+
+        // Flag States: 'down' or 'up'
+        let flagStates = { red: 'down', white: 'down' };
+        let isHoldCommand = false;
+
         // Color Options for Color Mode
         const colorPalette = [
             { id: 'red', jaText: 'あか！', enText: 'Red!', bgClass: 'bg-red-500 border-red-700' },
@@ -287,27 +353,27 @@
             { id: 'orange', jaText: 'オレンジ！', enText: 'Orange!', bgClass: 'bg-orange-500 border-orange-700' }
         ];
 
-        let activeColorChoices = []; // holds the two colors shown in current round
+        let activeColorChoices = [];
 
         // Speed Delays (ms)
         const speedSettings = {
-            slow: { countdown: 1000, voiceDelay: 1300 },
-            normal: { countdown: 750, voiceDelay: 1000 },
-            fast: { countdown: 550, voiceDelay: 700 }
+            slow: { countdown: 1000, voiceDelay: 1300, holdDuration: 1800 },
+            normal: { countdown: 750, voiceDelay: 1000, holdDuration: 1400 },
+            fast: { countdown: 550, voiceDelay: 700, holdDuration: 1100 }
         };
 
-        // --- Translations Dictionary ---
+        // Translations Dictionary
         const i18n = {
             ja: {
                 appTitle: 'みぎひだりマスター！',
                 startTitle: '瞬時に判断しよう！',
-                startSub: '耳で指示を聞いて素早くボタンを押そう！',
+                startSub: '耳で指示を聞いて素早く反応しよう！',
                 voiceTest: '声が聞こえるかテストする（ここをタップ）',
                 labelMode: 'ゲームモードを選択',
                 modeLRTitle: '基本：左右ジャッジ',
                 modeLRDesc: '「ひだり！」「みぎ！」を聞き分けて押す',
-                modeFlagTitle: '応用：赤白旗揚げ',
-                modeFlagDesc: '「赤あげて！白さげないで！」の引っ掛け',
+                modeFlagTitle: '応用：赤白旗揚げ（スワイプ）',
+                modeFlagDesc: 'モデル人形の旗をスワイプ操作！',
                 modeColorTitle: '派生：色ジャッジ',
                 modeColorDesc: '「あか！」「あお！」を素早く選ぶ',
                 labelSpeed: 'テンポ（スピード）',
@@ -332,13 +398,13 @@
             en: {
                 appTitle: 'Quick Reaction Master!',
                 startTitle: 'Instant Reaction Game!',
-                startSub: 'Listen carefully and press the correct button!',
+                startSub: 'Listen carefully and react quickly!',
                 voiceTest: 'Test Voice Output (Tap Here)',
                 labelMode: 'Select Game Mode',
                 modeLRTitle: 'Basic: Left & Right',
-                modeLRDesc: 'Press "Left!" or "Right!" immediately',
+                modeLRDesc: 'Tap "Left!" or "Right!" immediately',
                 modeFlagTitle: 'Flag Game: Red & White',
-                modeFlagDesc: 'Follow instructions like "Red UP!"',
+                modeFlagDesc: 'Swipe flags on the model doll!',
                 modeColorTitle: 'Colors: Flash Color',
                 modeColorDesc: 'Tap "Red!", "Blue!" as spoken',
                 labelSpeed: 'Speed Tempo',
@@ -362,7 +428,7 @@
             }
         };
 
-        // --- Web Audio API for sound effects ---
+        // --- Web Audio API ---
         let audioCtx = null;
 
         function initAudio() {
@@ -374,7 +440,7 @@
             }
         }
 
-        // --- Web Speech API Controls ---
+        // --- Web Speech API ---
         let voices = [];
         function loadVoices() {
             if ('speechSynthesis' in window) {
@@ -488,8 +554,15 @@
         const lastReactionDisplay = document.getElementById('lastReactionDisplay');
 
         const lrButtons = document.getElementById('lrButtons');
-        const flagButtons = document.getElementById('flagButtons');
+        const flagSwipeArea = document.getElementById('flagSwipeArea');
         const colorButtons = document.getElementById('colorButtons');
+
+        const holdProgressBarBg = document.getElementById('holdProgressBarBg');
+        const holdProgressBar = document.getElementById('holdProgressBar');
+
+        // SVG Flag Elements
+        const redArmGroup = document.getElementById('redArmGroup');
+        const whiteArmGroup = document.getElementById('whiteArmGroup');
 
         // Update UI Text based on Language
         function updateLanguageUI() {
@@ -526,7 +599,6 @@
             document.getElementById('langLabel').textContent = currentLang === 'ja' ? 'JP' : 'EN';
         }
 
-        // Language Switch Event
         langToggleBtn.addEventListener('click', () => {
             currentLang = currentLang === 'ja' ? 'en' : 'ja';
             updateLanguageUI();
@@ -580,6 +652,23 @@
             });
         }
 
+        // --- Model Doll SVG Arm Rendering (Rotate around shoulder) ---
+        function updateModelArmVisuals() {
+            // Red Arm (Screen Left)
+            if (flagStates.red === 'up') {
+                redArmGroup.style.transform = 'rotate(-100deg)';
+            } else {
+                redArmGroup.style.transform = 'rotate(0deg)';
+            }
+
+            // White Arm (Screen Right)
+            if (flagStates.white === 'up') {
+                whiteArmGroup.style.transform = 'rotate(100deg)';
+            } else {
+                whiteArmGroup.style.transform = 'rotate(0deg)';
+            }
+        }
+
         // --- Game Flow Functions ---
 
         function startGame() {
@@ -589,19 +678,21 @@
             currentQuestion = 0;
             score = 0;
             reactionTimes = [];
+            flagStates = { red: 'down', white: 'down' }; 
+            updateModelArmVisuals();
 
             startScreen.classList.add('hidden');
             resultScreen.classList.add('hidden');
             gameScreen.classList.remove('hidden');
 
             lrButtons.classList.add('hidden');
-            flagButtons.classList.add('hidden');
+            flagSwipeArea.classList.add('hidden');
             colorButtons.classList.add('hidden');
 
             if (selectedMode === 'lr') {
                 lrButtons.classList.remove('hidden');
             } else if (selectedMode === 'flag') {
-                flagButtons.classList.remove('hidden');
+                flagSwipeArea.classList.remove('hidden');
             } else if (selectedMode === 'color') {
                 colorButtons.classList.remove('hidden');
             }
@@ -612,7 +703,6 @@
             });
         }
 
-        // Countdown with voice output
         function startCountdown(onComplete) {
             countdownOverlay.classList.remove('hidden');
             let count = 3;
@@ -650,9 +740,9 @@
             }
         }
 
-        // Next Question Loop
         function nextQuestion() {
             hideFeedback();
+            clearAllTimers();
 
             if (currentQuestion >= TOTAL_QUESTIONS) {
                 endGame();
@@ -662,6 +752,7 @@
             currentQuestion++;
             updateStats();
             isWaitingForInput = false;
+            isHoldCommand = false;
 
             const readyText = i18n[currentLang].readyVoice.trim();
             instructionText.textContent = readyText;
@@ -699,54 +790,116 @@
         }
 
         // Mode 2: Red / White Flag
-        const flagCommandsJa = [
-            { text: 'あか あげて！', answer: 'red_up', voice: 'あか、あげて！' },
-            { text: 'しろ あげて！', answer: 'white_up', voice: 'しろ、あげて！' },
-            { text: 'あか さげて！', answer: 'red_down', voice: 'あか、さげて！' },
-            { text: 'しろ さげて！', answer: 'white_down', voice: 'しろ、さげて！' },
-            { text: 'あか あげないで！', answer: 'red_down', voice: 'あか、あげないで！' },
-            { text: 'しろ さげないで！', answer: 'white_up', voice: 'しろ、さげないで！' }
-        ];
-
-        const flagCommandsEn = [
-            { text: 'Red UP!', answer: 'red_up', voice: 'Red, Up!' },
-            { text: 'White UP!', answer: 'white_up', voice: 'White, Up!' },
-            { text: 'Red DOWN!', answer: 'red_down', voice: 'Red, Down!' },
-            { text: 'White DOWN!', answer: 'white_down', voice: 'White, Down!' },
-            { text: 'Don\'t raise Red!', answer: 'red_down', voice: 'Don\'t raise Red!' },
-            { text: 'Don\'t lower White!', answer: 'white_up', voice: 'Don\'t lower White!' }
-        ];
-
         function prepareFlagQuestion() {
-            const cmdList = currentLang === 'ja' ? flagCommandsJa : flagCommandsEn;
-            const cmd = cmdList[Math.floor(Math.random() * cmdList.length)];
-            currentTargetAnswer = cmd.answer;
+            const possibleCommands = [];
 
+            if (flagStates.red === 'down') {
+                possibleCommands.push({
+                    target: 'red', action: 'up', isHold: false,
+                    textJa: 'あか あげて！', textEn: 'Red UP!',
+                    voiceJa: 'あか、あげて！', voiceEn: 'Red, Up!'
+                });
+                possibleCommands.push({
+                    target: 'red', action: 'stay', isHold: true,
+                    textJa: 'あか あげないで！', textEn: 'Don\'t raise Red!',
+                    voiceJa: 'あか、あげないで！', voiceEn: 'Don\'t raise Red!'
+                });
+            } else {
+                possibleCommands.push({
+                    target: 'red', action: 'down', isHold: false,
+                    textJa: 'あか さげて！', textEn: 'Red DOWN!',
+                    voiceJa: 'あか、さげて！', voiceEn: 'Red, Down!'
+                });
+                possibleCommands.push({
+                    target: 'red', action: 'stay', isHold: true,
+                    textJa: 'あか さげないで！', textEn: 'Don\'t lower Red!',
+                    voiceJa: 'あか、さげないで！', voiceEn: 'Don\'t lower Red!'
+                });
+            }
+
+            if (flagStates.white === 'down') {
+                possibleCommands.push({
+                    target: 'white', action: 'up', isHold: false,
+                    textJa: 'しろ あげて！', textEn: 'White UP!',
+                    voiceJa: 'しろ、あげて！', voiceEn: 'White, Up!'
+                });
+                possibleCommands.push({
+                    target: 'white', action: 'stay', isHold: true,
+                    textJa: 'しろ あげないで！', textEn: 'Don\'t raise White!',
+                    voiceJa: 'しろ、あげないで！', voiceEn: 'Don\'t raise White!'
+                });
+            } else {
+                possibleCommands.push({
+                    target: 'white', action: 'down', isHold: false,
+                    textJa: 'しろ さげて！', textEn: 'White DOWN!',
+                    voiceJa: 'しろ、さげて！', voiceEn: 'White, Down!'
+                });
+                possibleCommands.push({
+                    target: 'white', action: 'stay', isHold: true,
+                    textJa: 'しろ さげないで！', textEn: 'Don\'t lower White!',
+                    voiceJa: 'しろ、さげないで！', voiceEn: 'Don\'t lower White!'
+                });
+            }
+
+            const cmd = possibleCommands[Math.floor(Math.random() * possibleCommands.length)];
+            currentTargetAnswer = cmd;
+            isHoldCommand = cmd.isHold;
+
+            const callText = currentLang === 'ja' ? cmd.textJa : cmd.textEn;
+            const callVoice = currentLang === 'ja' ? cmd.voiceJa : cmd.voiceEn;
             const prefix = i18n[currentLang].readyVoice;
-            speakText(`${prefix}${cmd.voice}`);
+
+            speakText(`${prefix}${callVoice}`);
 
             const delay = speedSettings[selectedSpeed].voiceDelay;
             questionTimer = setTimeout(() => {
-                instructionText.textContent = cmd.text;
+                instructionText.textContent = callText;
                 speakerWave.classList.add('hidden');
 
                 isWaitingForInput = true;
                 startTime = performance.now();
+
+                if (isHoldCommand) {
+                    startHoldTimer();
+                }
             }, delay);
         }
 
-        // Mode 3: Color Mode (NEW)
-        function prepareColorQuestion() {
-            // Pick 2 distinct colors
-            const shuffled = [...colorPalette].sort(() => 0.5 - Math.random());
-            activeColorChoices = [shuffled[0], shuffled[1]]; // [Color A, Color B]
+        function startHoldTimer() {
+            holdProgressBarBg.classList.remove('hidden');
+            holdProgressBar.style.width = '0%';
 
-            // Randomly choose target color
+            const holdTime = speedSettings[selectedSpeed].holdDuration;
+            const startTimeHold = performance.now();
+
+            holdProgressInterval = setInterval(() => {
+                const elapsed = performance.now() - startTimeHold;
+                const percent = Math.min(100, (elapsed / holdTime) * 100);
+                holdProgressBar.style.width = `${percent}%`;
+            }, 30);
+
+            holdTimer = setTimeout(() => {
+                if (isWaitingForInput && isHoldCommand) {
+                    isWaitingForInput = false;
+                    clearInterval(holdProgressInterval);
+                    holdProgressBarBg.classList.add('hidden');
+
+                    const reactionTime = performance.now() - startTime;
+                    reactionTimes.push(reactionTime);
+                    processResult(true);
+                }
+            }, holdTime);
+        }
+
+        // Mode 3: Color Mode
+        function prepareColorQuestion() {
+            const shuffled = [...colorPalette].sort(() => 0.5 - Math.random());
+            activeColorChoices = [shuffled[0], shuffled[1]];
+
             const targetIndex = Math.random() < 0.5 ? 0 : 1;
             const targetColor = activeColorChoices[targetIndex];
-            currentTargetAnswer = targetIndex; // 0 or 1
+            currentTargetAnswer = targetIndex;
 
-            // Update UI Color Buttons (No text, pure color blocks)
             const btn0 = document.getElementById('colorBtn0');
             const btn1 = document.getElementById('colorBtn1');
 
@@ -781,17 +934,6 @@
             processResult(isCorrect);
         }
 
-        function handleFlagAnswer(userChoice) {
-            if (!isWaitingForInput) return;
-            isWaitingForInput = false;
-
-            const reactionTime = performance.now() - startTime;
-            reactionTimes.push(reactionTime);
-
-            const isCorrect = userChoice === currentTargetAnswer;
-            processResult(isCorrect);
-        }
-
         function handleColorAnswer(selectedIndex) {
             if (!isWaitingForInput) return;
             isWaitingForInput = false;
@@ -802,6 +944,81 @@
             const isCorrect = selectedIndex === currentTargetAnswer;
             processResult(isCorrect);
         }
+
+        // --- SWIPE GESTURE CONTROLLER ---
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        function handleSwipeGesture(targetSide, swipeDir) {
+            if (!isWaitingForInput || selectedMode !== 'flag') return;
+
+            if (holdTimer) clearTimeout(holdTimer);
+            if (holdProgressInterval) clearInterval(holdProgressInterval);
+            holdProgressBarBg.classList.add('hidden');
+
+            isWaitingForInput = false;
+            const reactionTime = performance.now() - startTime;
+            reactionTimes.push(reactionTime);
+
+            // Update model arm state on swipe
+            flagStates[targetSide] = swipeDir; 
+            updateModelArmVisuals();
+
+            const isCorrect = (!isHoldCommand) && 
+                              (currentTargetAnswer.target === targetSide) && 
+                              (currentTargetAnswer.action === swipeDir);
+
+            processResult(isCorrect);
+        }
+
+        function setupSwipeControls() {
+            const container = document.getElementById('flagSwipeArea');
+
+            const onStart = (x, y) => {
+                touchStartX = x;
+                touchStartY = y;
+            };
+
+            const onEnd = (x, y) => {
+                const diffX = x - touchStartX;
+                const diffY = y - touchStartY;
+                const rect = container.getBoundingClientRect();
+                const isLeftSide = touchStartX < (rect.left + rect.width / 2);
+                const targetSide = isLeftSide ? 'red' : 'white';
+
+                if (Math.abs(diffY) > 25 && Math.abs(diffY) > Math.abs(diffX)) {
+                    const swipeDir = diffY < 0 ? 'up' : 'down';
+                    handleSwipeGesture(targetSide, swipeDir);
+                }
+            };
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    onStart(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', (e) => {
+                if (e.changedTouches.length > 0) {
+                    onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                }
+            }, { passive: true });
+
+            let isMouseDown = false;
+            container.addEventListener('mousedown', (e) => {
+                isMouseDown = true;
+                onStart(e.clientX, e.clientY);
+            });
+
+            container.addEventListener('mouseup', (e) => {
+                if (isMouseDown) {
+                    isMouseDown = false;
+                    onEnd(e.clientX, e.clientY);
+                }
+            });
+        }
+
+        setupSwipeControls();
 
         function processResult(isCorrect) {
             if (isCorrect) {
@@ -840,6 +1057,9 @@
             if (questionTimer) clearTimeout(questionTimer);
             if (feedbackTimer) clearTimeout(feedbackTimer);
             if (countdownTimer) clearTimeout(countdownTimer);
+            if (holdTimer) clearTimeout(holdTimer);
+            if (holdProgressInterval) clearInterval(holdProgressInterval);
+            holdProgressBarBg.classList.add('hidden');
         }
 
         // --- Result & End Game ---
@@ -894,4 +1114,3 @@
     </script>
 </body>
 </html>
-
