@@ -27,15 +27,15 @@
             transform: scale(0.95);
         }
         
-        /* Smooth Arm Transitions */
+        /* Smooth Arm Animation around Shoulder Joints */
         .stick-arm {
             transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        /* Red Arm (Left Side) - Origin at Shoulder Joint [70, 75] */
+        /* Red Arm (Left Side) Origin: Shoulder [70, 75] */
         .arm-red-origin {
             transform-origin: 70px 75px;
         }
-        /* White Arm (Right Side) - Origin at Shoulder Joint [130, 75] */
+        /* White Arm (Right Side) Origin: Shoulder [130, 75] */
         .arm-white-origin {
             transform-origin: 130px 75px;
         }
@@ -49,7 +49,7 @@
             <i class="fa-solid fa-brain text-2xl text-amber-900"></i>
             <div>
                 <h1 class="font-black text-lg sm:text-xl tracking-wide text-amber-950 leading-tight" id="appTitle">みぎひだりマスター！</h1>
-                <span class="text-[10px] font-bold bg-amber-900/20 text-amber-950 px-1.5 py-0.2 rounded">v0.051</span>
+                <span class="text-[10px] font-bold bg-amber-900/20 text-amber-950 px-1.5 py-0.2 rounded">v0.06</span>
             </div>
         </div>
 
@@ -207,7 +207,7 @@
                 </button>
             </div>
 
-            <!-- B. Interactive Model Person (Mode: Flag - Refined 2D Stick Figure) -->
+            <!-- B. Interactive Model Person (Mode: Flag - Perfectly Replicated 2D Stick Figure) -->
             <div id="flagSwipeArea" class="w-full bg-white rounded-3xl p-4 shadow-lg border-4 border-slate-200 flex flex-col items-center relative hidden touch-none select-none">
                 
                 <!-- Swipe Hint Header -->
@@ -217,7 +217,7 @@
                 </div>
 
                 <!-- Model Person Canvas / SVG Container -->
-                <div id="modelContainer" class="relative w-full h-60 flex justify-center items-center">
+                <div id="modelContainer" class="relative w-full h-64 flex justify-center items-center">
                     
                     <!-- Touch Interactive Zones -->
                     <div id="touchZoneRed" class="absolute left-0 top-0 w-1/2 h-full z-30 cursor-pointer flex items-center justify-start pl-4 opacity-30 hover:opacity-60 transition">
@@ -227,44 +227,48 @@
                         <div class="text-slate-400 text-2xl flex flex-col items-center"><i class="fa-solid fa-chevron-up"></i><i class="fa-solid fa-flag text-slate-700 my-1"></i><i class="fa-solid fa-chevron-down"></i></div>
                     </div>
 
-                    <!-- Clean 2D Stick Figure with Joint Dots -->
-                    <svg viewBox="0 0 200 200" class="w-56 h-56 drop-shadow-sm">
+                    <!-- SVG 2D Stick Figure Replicated from Generated Image -->
+                    <svg viewBox="0 0 200 200" class="w-60 h-60 drop-shadow-sm">
                         <!-- Head -->
-                        <circle cx="100" cy="38" r="18" fill="none" stroke="#334155" stroke-width="4.5" />
+                        <circle cx="100" cy="36" r="18" fill="none" stroke="#334155" stroke-width="4.5" />
                         
                         <!-- Torso Line -->
-                        <line x1="100" y1="56" x2="100" y2="125" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                        <line x1="100" y1="54" x2="100" y2="125" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
                         
                         <!-- Legs -->
-                        <line x1="100" y1="125" x2="78" y2="180" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
-                        <line x1="100" y1="125" x2="122" y2="180" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                        <line x1="100" y1="125" x2="78" y2="182" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                        <line x1="100" y1="125" x2="122" y2="182" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
 
                         <!-- Shoulder Joint Dots -->
-                        <circle cx="70" cy="75" r="4" fill="#334155" />
-                        <circle cx="130" cy="75" r="4" fill="#334155" />
+                        <circle cx="70" cy="75" r="3.5" fill="#334155" />
+                        <circle cx="130" cy="75" r="3.5" fill="#334155" />
 
-                        <!-- RED ARM GROUP (Left Arm - Shoulder at [70, 75]) -->
+                        <!-- RED ARM GROUP (Left Arm: UP pose by default, rotates down smoothly) -->
                         <g id="redArmGroup" class="stick-arm arm-red-origin">
-                            <!-- Upper Arm & Forearm Line -->
-                            <polyline points="70,75 52,110 38,140" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Upper Arm (Shoulder -> Elbow) -->
+                            <line x1="70" y1="75" x2="42" y2="92" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                            <!-- Forearm (Elbow -> Hand) -->
+                            <line x1="42" y1="92" x2="28" y2="60" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
                             <!-- Elbow Joint Dot -->
-                            <circle cx="52" cy="110" r="3.5" fill="#334155" />
+                            <circle cx="42" cy="92" r="3" fill="#334155" />
                             <!-- Flag Pole -->
-                            <line x1="15" y1="135" x2="60" y2="145" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round" />
+                            <line x1="14" y1="75" x2="38" y2="48" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round" />
                             <!-- Red Flag Banner -->
-                            <path d="M 15 135 L -10 148 L 15 160 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5" />
+                            <path d="M 28 60 L 2 40 L 22 28 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5" />
                         </g>
 
-                        <!-- WHITE ARM GROUP (Right Arm - Shoulder at [130, 75]) -->
+                        <!-- WHITE ARM GROUP (Right Arm: UP pose by default, rotates down smoothly) -->
                         <g id="whiteArmGroup" class="stick-arm arm-white-origin">
-                            <!-- Upper Arm & Forearm Line -->
-                            <polyline points="130,75 148,110 162,140" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Upper Arm (Shoulder -> Elbow) -->
+                            <line x1="130" y1="75" x2="158" y2="92" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+                            <!-- Forearm (Elbow -> Hand) -->
+                            <line x1="158" y1="92" x2="172" y2="60" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
                             <!-- Elbow Joint Dot -->
-                            <circle cx="148" cy="110" r="3.5" fill="#334155" />
+                            <circle cx="158" cy="92" r="3" fill="#334155" />
                             <!-- Flag Pole -->
-                            <line x1="140" y1="145" x2="185" y2="135" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+                            <line x1="186" y1="75" x2="162" y2="48" stroke="#475569" stroke-width="3" stroke-linecap="round" />
                             <!-- White Flag Banner -->
-                            <path d="M 185 135 L 210 148 L 185 160 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+                            <path d="M 172 60 L 198 40 L 178 28 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
                         </g>
                     </svg>
 
@@ -315,7 +319,7 @@
     <!-- Footer -->
     <footer class="text-center py-3 text-xs text-amber-800/60 font-bold flex justify-between px-4 items-center">
         <span>左右・赤白・色トレーニング</span>
-        <span class="font-mono text-[11px] bg-amber-200/50 px-2 py-0.5 rounded text-amber-900">v0.05</span>
+        <span class="font-mono text-[11px] bg-amber-200/50 px-2 py-0.5 rounded text-amber-900">v0.06</span>
     </footer>
 
     <!-- GAME LOGIC SCRIPT -->
@@ -475,15 +479,15 @@
 
             if (type === 'correct') {
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(523.25, now); // C5
-                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(523.25, now); 
+                osc.frequency.setValueAtTime(659.25, now + 0.1); 
                 gain.gain.setValueAtTime(0.3, now);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
                 osc.start(now);
                 osc.stop(now + 0.3);
             } else if (type === 'wrong') {
                 osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(220, now); // A3
+                osc.frequency.setValueAtTime(220, now); 
                 osc.frequency.setValueAtTime(180, now + 0.15);
                 gain.gain.setValueAtTime(0.3, now);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
@@ -652,20 +656,20 @@
             });
         }
 
-        // --- Model Doll SVG Arm Rendering (Rotate around shoulder) ---
+        // --- Model Doll SVG Arm Rendering (Accurate Rotation) ---
         function updateModelArmVisuals() {
             // Red Arm (Screen Left)
             if (flagStates.red === 'up') {
-                redArmGroup.style.transform = 'rotate(-100deg)';
+                redArmGroup.style.transform = 'rotate(0deg)'; // Base position is UP
             } else {
-                redArmGroup.style.transform = 'rotate(0deg)';
+                redArmGroup.style.transform = 'rotate(110deg)'; // Rotates down around shoulder [70, 75]
             }
 
             // White Arm (Screen Right)
             if (flagStates.white === 'up') {
-                whiteArmGroup.style.transform = 'rotate(100deg)';
+                whiteArmGroup.style.transform = 'rotate(0deg)'; // Base position is UP
             } else {
-                whiteArmGroup.style.transform = 'rotate(0deg)';
+                whiteArmGroup.style.transform = 'rotate(-110deg)'; // Rotates down around shoulder [130, 75]
             }
         }
 
