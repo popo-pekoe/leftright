@@ -29,7 +29,7 @@
         
         /* Smooth Arm Animation around Shoulder Joints */
         .stick-arm {
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         /* Red Arm (Left Side) Origin: Shoulder [70, 75] */
         .arm-red-origin {
@@ -49,7 +49,7 @@
             <i class="fa-solid fa-brain text-2xl text-amber-900"></i>
             <div>
                 <h1 class="font-black text-lg sm:text-xl tracking-wide text-amber-950 leading-tight" id="appTitle">みぎひだりマスター！</h1>
-                <span class="text-[10px] font-bold bg-amber-900/20 text-amber-950 px-1.5 py-0.2 rounded">v0.07</span>
+                <span class="text-[10px] font-bold bg-amber-900/20 text-amber-950 px-1.5 py-0.2 rounded">v0.10</span>
             </div>
         </div>
 
@@ -184,9 +184,9 @@
                     準備はいいかな？
                 </div>
 
-                <!-- Progress Bar for "Stay/Hold" Commands -->
-                <div id="holdProgressBarBg" class="w-48 bg-slate-200 h-2 rounded-full mt-3 overflow-hidden hidden">
-                    <div id="holdProgressBar" class="bg-amber-500 h-full w-0 transition-all duration-75"></div>
+                <!-- Timer Progress Bar (For Flag Mode Countdown) -->
+                <div id="timeProgressBarBg" class="w-48 bg-slate-200 h-2.5 rounded-full mt-3 overflow-hidden hidden shadow-inner">
+                    <div id="timeProgressBar" class="bg-amber-500 h-full w-full transition-all duration-75"></div>
                 </div>
 
                 <!-- Feedback Popup Overlay -->
@@ -207,7 +207,7 @@
                 </button>
             </div>
 
-            <!-- B. Interactive Model Person (Mode: Flag - Corrected Coordinates) -->
+            <!-- B. Interactive Model Person (Mode: Flag) -->
             <div id="flagSwipeArea" class="w-full bg-white rounded-3xl p-4 shadow-lg border-4 border-slate-200 flex flex-col items-center relative hidden touch-none select-none">
                 
                 <!-- Swipe Hint Header -->
@@ -227,8 +227,8 @@
                         <div class="text-slate-400 text-2xl flex flex-col items-center"><i class="fa-solid fa-chevron-up"></i><i class="fa-solid fa-flag text-slate-700 my-1"></i><i class="fa-solid fa-chevron-down"></i></div>
                     </div>
 
-                    <!-- Clean 2D Stick Figure with Corrected Base "DOWN" Pose -->
-                    <svg viewBox="0 0 200 200" class="w-60 h-60 drop-shadow-sm">
+                    <!-- Clean 2D Stick Figure with Expanded ViewBox -->
+                    <svg viewBox="-40 -40 280 260" class="w-full h-full drop-shadow-sm overflow-visible">
                         <!-- Head -->
                         <circle cx="100" cy="36" r="18" fill="none" stroke="#334155" stroke-width="4.5" />
                         
@@ -319,7 +319,7 @@
     <!-- Footer -->
     <footer class="text-center py-3 text-xs text-amber-800/60 font-bold flex justify-between px-4 items-center">
         <span>左右・赤白・色トレーニング</span>
-        <span class="font-mono text-[11px] bg-amber-200/50 px-2 py-0.5 rounded text-amber-900">v0.07</span>
+        <span class="font-mono text-[11px] bg-amber-200/50 px-2 py-0.5 rounded text-amber-900">v0.10</span>
     </footer>
 
     <!-- GAME LOGIC SCRIPT -->
@@ -340,12 +340,13 @@
         let questionTimer = null;
         let feedbackTimer = null;
         let countdownTimer = null;
-        let holdTimer = null;
-        let holdProgressInterval = null;
+        let flagTimer = null;
+        let flagProgressInterval = null;
 
-        // Flag States: 'down' or 'up'
+        // Current Flag States: 'down' or 'up'
         let flagStates = { red: 'down', white: 'down' };
-        let isHoldCommand = false;
+        // Target Flag States expected when timer hits 0
+        let expectedFlagStates = { red: 'down', white: 'down' };
 
         // Color Options for Color Mode
         const colorPalette = [
@@ -359,11 +360,11 @@
 
         let activeColorChoices = [];
 
-        // Speed Delays (ms)
+        // Speed Delays & Timer Durations (ms)
         const speedSettings = {
-            slow: { countdown: 1000, voiceDelay: 1300, holdDuration: 1800 },
-            normal: { countdown: 750, voiceDelay: 1000, holdDuration: 1400 },
-            fast: { countdown: 550, voiceDelay: 700, holdDuration: 1100 }
+            slow: { countdown: 1000, voiceDelay: 1300, flagDuration: 2000 },
+            normal: { countdown: 750, voiceDelay: 1000, flagDuration: 1500 },
+            fast: { countdown: 550, voiceDelay: 700, flagDuration: 1100 }
         };
 
         // Translations Dictionary
@@ -377,7 +378,7 @@
                 modeLRTitle: '基本：左右ジャッジ',
                 modeLRDesc: '「ひだり！」「みぎ！」を聞き分けて押す',
                 modeFlagTitle: '応用：赤白旗揚げ（スワイプ）',
-                modeFlagDesc: 'モデル人形の旗をスワイプ操作！',
+                modeFlagDesc: '時間内にスワイプして正しいポーズに！',
                 modeColorTitle: '派生：色ジャッジ',
                 modeColorDesc: '「あか！」「あお！」を素早く選ぶ',
                 labelSpeed: 'テンポ（スピード）',
@@ -408,7 +409,7 @@
                 modeLRTitle: 'Basic: Left & Right',
                 modeLRDesc: 'Tap "Left!" or "Right!" immediately',
                 modeFlagTitle: 'Flag Game: Red & White',
-                modeFlagDesc: 'Swipe flags on the model doll!',
+                modeFlagDesc: 'Swipe into the right pose before time runs out!',
                 modeColorTitle: 'Colors: Flash Color',
                 modeColorDesc: 'Tap "Red!", "Blue!" as spoken',
                 labelSpeed: 'Speed Tempo',
@@ -561,8 +562,8 @@
         const flagSwipeArea = document.getElementById('flagSwipeArea');
         const colorButtons = document.getElementById('colorButtons');
 
-        const holdProgressBarBg = document.getElementById('holdProgressBarBg');
-        const holdProgressBar = document.getElementById('holdProgressBar');
+        const timeProgressBarBg = document.getElementById('timeProgressBarBg');
+        const timeProgressBar = document.getElementById('timeProgressBar');
 
         // SVG Flag Elements
         const redArmGroup = document.getElementById('redArmGroup');
@@ -656,18 +657,20 @@
             });
         }
 
-        // --- Model Doll SVG Arm Rendering (Corrected Angle Relative to DOWN Pose) ---
+        // --- Model Doll SVG Arm Rendering (CORRECTED ROTATION DIRECTION) ---
         function updateModelArmVisuals() {
-            // Red Arm (Screen Left) - DOWN is 0 deg, UP rotates -110 deg
+            // Red Arm (Screen Left)
+            // DOWN is 0 deg. UP rotates CLOCKWISE (+110 deg) to point upwards/leftwards.
             if (flagStates.red === 'up') {
-                redArmGroup.style.transform = 'rotate(-110deg)';
+                redArmGroup.style.transform = 'rotate(110deg)';
             } else {
                 redArmGroup.style.transform = 'rotate(0deg)';
             }
 
-            // White Arm (Screen Right) - DOWN is 0 deg, UP rotates 110 deg
+            // White Arm (Screen Right)
+            // DOWN is 0 deg. UP rotates COUNTER-CLOCKWISE (-110 deg) to point upwards/rightwards.
             if (flagStates.white === 'up') {
-                whiteArmGroup.style.transform = 'rotate(110deg)';
+                whiteArmGroup.style.transform = 'rotate(-110deg)';
             } else {
                 whiteArmGroup.style.transform = 'rotate(0deg)';
             }
@@ -683,6 +686,7 @@
             score = 0;
             reactionTimes = [];
             flagStates = { red: 'down', white: 'down' }; 
+            expectedFlagStates = { red: 'down', white: 'down' };
             updateModelArmVisuals();
 
             startScreen.classList.add('hidden');
@@ -692,6 +696,7 @@
             lrButtons.classList.add('hidden');
             flagSwipeArea.classList.add('hidden');
             colorButtons.classList.add('hidden');
+            timeProgressBarBg.classList.add('hidden');
 
             if (selectedMode === 'lr') {
                 lrButtons.classList.remove('hidden');
@@ -756,11 +761,11 @@
             currentQuestion++;
             updateStats();
             isWaitingForInput = false;
-            isHoldCommand = false;
 
             const readyText = i18n[currentLang].readyVoice.trim();
             instructionText.textContent = readyText;
             speakerWave.classList.remove('hidden');
+            timeProgressBarBg.classList.add('hidden');
 
             if (selectedMode === 'lr') {
                 prepareLRQuestion();
@@ -793,29 +798,30 @@
             }, delay);
         }
 
-        // Mode 2: Red / White Flag
+        // Mode 2: Red / White Flag (Countdown Timer Evaluation)
         function prepareFlagQuestion() {
             const possibleCommands = [];
 
+            // Based on current flag positions, generate valid command list and their target end state
             if (flagStates.red === 'down') {
                 possibleCommands.push({
-                    target: 'red', action: 'up', isHold: false,
+                    targetRed: 'up', targetWhite: flagStates.white,
                     textJa: 'あか あげて！', textEn: 'Red UP!',
                     voiceJa: 'あか、あげて！', voiceEn: 'Red, Up!'
                 });
                 possibleCommands.push({
-                    target: 'red', action: 'stay', isHold: true,
+                    targetRed: 'down', targetWhite: flagStates.white,
                     textJa: 'あか あげないで！', textEn: 'Don\'t raise Red!',
                     voiceJa: 'あか、あげないで！', voiceEn: 'Don\'t raise Red!'
                 });
             } else {
                 possibleCommands.push({
-                    target: 'red', action: 'down', isHold: false,
+                    targetRed: 'down', targetWhite: flagStates.white,
                     textJa: 'あか さげて！', textEn: 'Red DOWN!',
                     voiceJa: 'あか、さげて！', voiceEn: 'Red, Down!'
                 });
                 possibleCommands.push({
-                    target: 'red', action: 'stay', isHold: true,
+                    targetRed: 'up', targetWhite: flagStates.white,
                     textJa: 'あか さげないで！', textEn: 'Don\'t lower Red!',
                     voiceJa: 'あか、さげないで！', voiceEn: 'Don\'t lower Red!'
                 });
@@ -823,31 +829,30 @@
 
             if (flagStates.white === 'down') {
                 possibleCommands.push({
-                    target: 'white', action: 'up', isHold: false,
+                    targetRed: flagStates.red, targetWhite: 'up',
                     textJa: 'しろ あげて！', textEn: 'White UP!',
                     voiceJa: 'しろ、あげて！', voiceEn: 'White, Up!'
                 });
                 possibleCommands.push({
-                    target: 'white', action: 'stay', isHold: true,
+                    targetRed: flagStates.red, targetWhite: 'down',
                     textJa: 'しろ あげないで！', textEn: 'Don\'t raise White!',
                     voiceJa: 'しろ、あげないで！', voiceEn: 'Don\'t raise White!'
                 });
             } else {
                 possibleCommands.push({
-                    target: 'white', action: 'down', isHold: false,
+                    targetRed: flagStates.red, targetWhite: 'down',
                     textJa: 'しろ さげて！', textEn: 'White DOWN!',
                     voiceJa: 'しろ、さげて！', voiceEn: 'White, Down!'
                 });
                 possibleCommands.push({
-                    target: 'white', action: 'stay', isHold: true,
+                    targetRed: flagStates.red, targetWhite: 'up',
                     textJa: 'しろ さげないで！', textEn: 'Don\'t lower White!',
                     voiceJa: 'しろ、さげないで！', voiceEn: 'Don\'t lower White!'
                 });
             }
 
             const cmd = possibleCommands[Math.floor(Math.random() * possibleCommands.length)];
-            currentTargetAnswer = cmd;
-            isHoldCommand = cmd.isHold;
+            expectedFlagStates = { red: cmd.targetRed, white: cmd.targetWhite };
 
             const callText = currentLang === 'ja' ? cmd.textJa : cmd.textEn;
             const callVoice = currentLang === 'ja' ? cmd.voiceJa : cmd.voiceEn;
@@ -863,36 +868,41 @@
                 isWaitingForInput = true;
                 startTime = performance.now();
 
-                if (isHoldCommand) {
-                    startHoldTimer();
-                }
+                // Start Flag Timer Countdown
+                startFlagCountdownTimer();
             }, delay);
         }
 
-        function startHoldTimer() {
-            holdProgressBarBg.classList.remove('hidden');
-            holdProgressBar.style.width = '0%';
+        // Timer starts: Progress bar shrinks to 0 and evaluates pose strictly at 0
+        function startFlagCountdownTimer() {
+            timeProgressBarBg.classList.remove('hidden');
+            timeProgressBar.style.width = '100%';
 
-            const holdTime = speedSettings[selectedSpeed].holdDuration;
-            const startTimeHold = performance.now();
+            const totalDuration = speedSettings[selectedSpeed].flagDuration;
+            const startTimeFlag = performance.now();
 
-            holdProgressInterval = setInterval(() => {
-                const elapsed = performance.now() - startTimeHold;
-                const percent = Math.min(100, (elapsed / holdTime) * 100);
-                holdProgressBar.style.width = `${percent}%`;
+            flagProgressInterval = setInterval(() => {
+                const elapsed = performance.now() - startTimeFlag;
+                const remainingPercent = Math.max(0, 100 - (elapsed / totalDuration) * 100);
+                timeProgressBar.style.width = `${remainingPercent}%`;
             }, 30);
 
-            holdTimer = setTimeout(() => {
-                if (isWaitingForInput && isHoldCommand) {
+            flagTimer = setTimeout(() => {
+                if (isWaitingForInput && selectedMode === 'flag') {
                     isWaitingForInput = false;
-                    clearInterval(holdProgressInterval);
-                    holdProgressBarBg.classList.add('hidden');
+                    clearInterval(flagProgressInterval);
+                    timeProgressBarBg.classList.add('hidden');
 
                     const reactionTime = performance.now() - startTime;
                     reactionTimes.push(reactionTime);
-                    processResult(true);
+
+                    // Strictly check if current pose matches expected pose at timeout (0 second)
+                    const isCorrect = (flagStates.red === expectedFlagStates.red) && 
+                                      (flagStates.white === expectedFlagStates.white);
+
+                    processResult(isCorrect);
                 }
-            }, holdTime);
+            }, totalDuration);
         }
 
         // Mode 3: Color Mode
@@ -949,30 +959,17 @@
             processResult(isCorrect);
         }
 
-        // --- SWIPE GESTURE CONTROLLER ---
+        // --- SWIPE GESTURE CONTROLLER (Changes Flag State Only - Evaluated at Timer End) ---
         let touchStartX = 0;
         let touchStartY = 0;
 
         function handleSwipeGesture(targetSide, swipeDir) {
             if (!isWaitingForInput || selectedMode !== 'flag') return;
 
-            if (holdTimer) clearTimeout(holdTimer);
-            if (holdProgressInterval) clearInterval(holdProgressInterval);
-            holdProgressBarBg.classList.add('hidden');
-
-            isWaitingForInput = false;
-            const reactionTime = performance.now() - startTime;
-            reactionTimes.push(reactionTime);
-
-            // Update model arm state on swipe
+            // Updates doll pose in real time (User can adjust flags before time is up)
             flagStates[targetSide] = swipeDir; 
             updateModelArmVisuals();
-
-            const isCorrect = (!isHoldCommand) && 
-                              (currentTargetAnswer.target === targetSide) && 
-                              (currentTargetAnswer.action === swipeDir);
-
-            processResult(isCorrect);
+            playSound('beep');
         }
 
         function setupSwipeControls() {
@@ -1061,9 +1058,9 @@
             if (questionTimer) clearTimeout(questionTimer);
             if (feedbackTimer) clearTimeout(feedbackTimer);
             if (countdownTimer) clearTimeout(countdownTimer);
-            if (holdTimer) clearTimeout(holdTimer);
-            if (holdProgressInterval) clearInterval(holdProgressInterval);
-            holdProgressBarBg.classList.add('hidden');
+            if (flagTimer) clearTimeout(flagTimer);
+            if (flagProgressInterval) clearInterval(flagProgressInterval);
+            timeProgressBarBg.classList.add('hidden');
         }
 
         // --- Result & End Game ---
